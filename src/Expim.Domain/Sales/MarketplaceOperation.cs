@@ -14,62 +14,63 @@ public sealed class MarketplaceOperation
 {
     public const int MaxQuantity = 100_000;
 
+    private static readonly DateOnly EarliestDate = new(2015, 1, 1);
+
     private MarketplaceOperation() { }
 
     public long Id { get; private set; }
     public Marketplace Marketplace { get; private set; }
     public string ExternalId { get; private set; } = "";
-    public int ProductId { get; private set; }
+    public ProductId ProductId { get; private set; }
     public OperationKind Kind { get; private set; }
     public DateOnly Date { get; private set; }
     public int Quantity { get; private set; }
-    public long AmountKopecks { get; private set; }
-    public long CommissionKopecks { get; private set; }
-    public long LogisticsKopecks { get; private set; }
+    public Money Amount { get; private set; }
+    public Money Commission { get; private set; }
+    public Money Logistics { get; private set; }
 
-    // One shipment holds several products, and a sale shares its number with the return
-    public OperationKey Key => new(ExternalId, ProductId, Kind);
+    public OperationKey Key => new(Marketplace, ExternalId, ProductId, Kind);
 
     public static Result<MarketplaceOperation> Create(
-        Marketplace marketplace, OperationKey key, DateOnly date, int quantity,
-        long amountKopecks, long commissionKopecks, long logisticsKopecks)
+        OperationKey key, DateOnly date, int quantity, Money amount, Money commission, Money logistics)
     {
-        if (string.IsNullOrWhiteSpace(key.ExternalId))
-            return new Failure("не указан номер операции");
-        if (amountKopecks < 0 || commissionKopecks < 0 || logisticsKopecks < 0)
-            return new Failure("суммы не могут быть отрицательными");
-
         var movesGoods = key.Kind is OperationKind.Sale or OperationKind.Return;
         if (movesGoods && quantity is <= 0 or > MaxQuantity)
             return new Failure($"количество должно быть от 1 до {MaxQuantity}");
-        if (!movesGoods && (commissionKopecks != 0 || logisticsKopecks != 0))
+        if (!movesGoods && (commission != default || logistics != default))
             return new Failure("у рекламы и хранения не бывает комиссии и логистики");
 
         return new MarketplaceOperation
         {
-            Marketplace = marketplace,
+            Marketplace = key.Marketplace,
             ExternalId = key.ExternalId,
             ProductId = key.ProductId,
             Kind = key.Kind,
             Date = date,
             Quantity = movesGoods ? quantity : 0,
-            AmountKopecks = amountKopecks,
-            CommissionKopecks = commissionKopecks,
-            LogisticsKopecks = logisticsKopecks,
+            Amount = amount,
+            Commission = commission,
+            Logistics = logistics,
         };
     }
+
+    // One mistyped year would move the default period away from the real data.
+    // Marketplaces report in local time, so their day may already be tomorrow in UTC
+    public static bool IsPlausibleDate(DateOnly date, DateOnly todayUtc) =>
+        date >= EarliestDate && date <= todayUtc.AddDays(1);
 
     // Marketplaces send adjusted amounts under the same number
     public bool CorrectFrom(MarketplaceOperation newer)
     {
-        var current = (Date, Quantity, AmountKopecks, CommissionKopecks, LogisticsKopecks);
-        var corrected = (newer.Date, newer.Quantity, newer.AmountKopecks, newer.CommissionKopecks, newer.LogisticsKopecks);
+        if (newer.Key != Key)
+            throw new ArgumentException("A correction must have the key of the operation it corrects", nameof(newer));
+
+        var current = (Date, Quantity, Amount, Commission, Logistics);
+        var corrected = (newer.Date, newer.Quantity, newer.Amount, newer.Commission, newer.Logistics);
         if (current == corrected)
             return false;
 
-        (Date, Quantity, AmountKopecks, CommissionKopecks, LogisticsKopecks) = corrected;
+        (Date, Quantity, Amount, Commission, Logistics) = corrected;
         return true;
     }
 }
-
-public readonly record struct OperationKey(string ExternalId, int ProductId, OperationKind Kind);

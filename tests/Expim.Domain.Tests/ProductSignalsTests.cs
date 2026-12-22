@@ -1,4 +1,5 @@
 using Expim.Domain.Analytics;
+using Expim.Domain.Catalog;
 using Expim.Domain.Sales;
 
 namespace Expim.Domain.Tests;
@@ -36,7 +37,7 @@ public sealed class ProductSignalsTests
     [InlineData(9, 9, false)]
     public void Return_rate_counts_from_ten_sold_units(int sold, int returned, bool isHigh)
     {
-        var pnl = Entry(OperationKind.Sale, sold, sold * 1000_00, 100_00) + Entry(OperationKind.Return, returned, 0, 0);
+        var pnl = Entry(OperationKind.Sale, sold, sold * 1000_00, 100_00) + Entry(OperationKind.Return, returned, 0, 100_00);
 
         Assert.Equal(isHigh, Detect(pnl).Contains(ProductSignal.HighReturns));
     }
@@ -56,5 +57,7 @@ public sealed class ProductSignalsTests
     private static ProfitAndLoss Sale(long? cost) => Entry(OperationKind.Sale, 1, 1000_00, cost);
 
     private static ProfitAndLoss Entry(OperationKind kind, int quantity, long amount, long? cost) =>
-        ProfitAndLoss.From(new OperationTotals(1, Marketplace.Ozon, new DateOnly(2026, 12, 1), kind, quantity, amount, 0, 0), cost);
+        ProfitAndLoss.From(
+            new OperationTotals(new ProductId(1), Marketplace.Ozon, new DateOnly(2026, 12, 1), kind, quantity, amount, 0, 0),
+            cost is { } kopecks ? UnitCost.FromKopecks(kopecks).Value : null);
 }

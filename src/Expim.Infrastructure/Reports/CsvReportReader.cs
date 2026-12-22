@@ -98,14 +98,14 @@ internal sealed class CsvReportReader : IReportReader
             line, field(columns.ExternalId), field(columns.ExternalSku), kind, date, quantity,
             amount.Value, commission.Value, logistics.Value);
 
-        Result<long> MoneyField(string column)
+        Result<Money> MoneyField(string column)
         {
             const NumberStyles Style = NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign;
             if (!decimal.TryParse(field(column), Style, format.Culture, out var rubles))
                 return new Failure($"{column}: «{field(column)}» — не сумма");
 
-            var kopecks = Money.FromRubles(rubles);
-            return kopecks.Failed ? new Failure($"{column}: {kopecks.Failure.Message}") : kopecks;
+            var money = Money.FromRubles(rubles);
+            return money.Failed ? new Failure($"{column}: {money.Failure.Message}") : money;
         }
     }
 }

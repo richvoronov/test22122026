@@ -70,6 +70,6 @@ public sealed class ProfitAndLossTests
         OperationKind kind, int quantity = 0, long amount = 0, long commission = 0, long logistics = 0,
         long? unitCost = UnitCost) =>
         ProfitAndLoss.From(
-            new OperationTotals(1, Marketplace.Ozon, new DateOnly(2026, 12, 1), kind, quantity, amount, commission, logistics),
-            unitCost);
+            new OperationTotals(new ProductId(1), Marketplace.Ozon, new DateOnly(2026, 12, 1), kind, quantity, amount, commission, logistics),
+            unitCost is { } kopecks ? Catalog.UnitCost.FromKopecks(kopecks).Value : null);
 }

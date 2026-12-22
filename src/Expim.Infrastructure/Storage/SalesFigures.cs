@@ -27,8 +27,8 @@ internal sealed class SalesFigures(ExpimDbContext db) : ISalesFigures
             .GroupBy(item => new { item.ProductId, item.Marketplace, item.Date, item.Kind })
             .Select(group => new OperationTotals(
                 group.Key.ProductId, group.Key.Marketplace, group.Key.Date, group.Key.Kind,
-                group.Sum(item => item.Quantity), group.Sum(item => item.AmountKopecks),
-                group.Sum(item => item.CommissionKopecks), group.Sum(item => item.LogisticsKopecks)))
+                group.Sum(item => item.Quantity), group.Sum(item => item.Amount.Kopecks),
+                group.Sum(item => item.Commission.Kopecks), group.Sum(item => item.Logistics.Kopecks)))
             .ToListAsync(cancellationToken);
     }
 

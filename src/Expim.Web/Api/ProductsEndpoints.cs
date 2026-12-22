@@ -1,4 +1,5 @@
 using Expim.Application.Catalog;
+using Expim.Domain;
 
 namespace Expim.Web.Api;
 
@@ -11,7 +12,7 @@ internal static class ProductsEndpoints
     private static async Task<IResult> SetCost(
         int id, SetCostRequest request, SetProductCostUseCase setCost, CancellationToken cancellationToken)
     {
-        var cost = await setCost.ExecuteAsync(id, request.EffectiveFrom, request.UnitCost, cancellationToken);
+        var cost = await setCost.ExecuteAsync(new ProductId(id), request.EffectiveFrom, request.UnitCost, cancellationToken);
         return cost.Failed ? ApiProblem.From(cost.Failure) : Results.NoContent();
     }
 }

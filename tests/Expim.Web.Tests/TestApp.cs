@@ -77,19 +77,11 @@ public sealed class TestApp : WebApplicationFactory<Program>
 
     private static Product NewProduct(string sku, string wildberriesSku, long? cost)
     {
-        var product = new Product
-        {
-            Sku = sku,
-            Name = sku,
-            Category = "Дом",
-            Listings =
-            [
-                new Listing { Marketplace = Marketplace.Ozon, ExternalSku = sku },
-                new Listing { Marketplace = Marketplace.Wildberries, ExternalSku = wildberriesSku },
-            ],
-        };
+        var product = Product.Create(sku, sku, "Дом").Value;
+        product.ListOn(Marketplace.Ozon, sku);
+        product.ListOn(Marketplace.Wildberries, wildberriesSku);
         if (cost is { } kopecks)
-            product.SetCost(new DateOnly(2026, 1, 1), kopecks);
+            product.SetCost(new DateOnly(2026, 1, 1), UnitCost.FromKopecks(kopecks).Value);
         return product;
     }
 }

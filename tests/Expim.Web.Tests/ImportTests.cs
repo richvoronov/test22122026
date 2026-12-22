@@ -4,6 +4,7 @@ using Expim.Application.Sales;
 using Expim.Domain;
 using Expim.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Expim.Web.Tests;
 
@@ -23,7 +24,7 @@ public sealed class ImportTests
         Assert.Equal([Marketplace.Ozon, Marketplace.Wildberries], operations.Select(item => item.Marketplace));
         Assert.All(operations, item => Assert.Equal(
             (OperationKind.Sale, new DateOnly(2026, 12, 1), 2, 199050L, 33839L, 9210L),
-            (item.Kind, item.Date, item.Quantity, item.AmountKopecks, item.CommissionKopecks, item.LogisticsKopecks)));
+            (item.Kind, item.Date, item.Quantity, item.Amount.Kopecks, item.Commission.Kopecks, item.Logistics.Kopecks)));
         Assert.Equal(operations[0].ProductId, operations[1].ProductId);
     }
 
@@ -49,7 +50,7 @@ public sealed class ImportTests
             await app.ImportAsync("ozon", TestApp.OzonHeader, OzonSale.Replace("92,10", "140,00", StringComparison.Ordinal)));
 
         Assert.Equal((0, 1, 0), (second.Added, second.Updated, second.Unchanged));
-        Assert.Equal(14000, Assert.Single(await SavedAsync(app)).LogisticsKopecks);
+        Assert.Equal(14000, Assert.Single(await SavedAsync(app)).Logistics.Kopecks);
     }
 
     [Fact]
@@ -159,6 +160,34 @@ public sealed class ImportTests
             await app.ImportAsync("ozon", [TestApp.OzonHeader, .. Enumerable.Repeat("broken", 500)]));
 
         Assert.Equal((500, 100), (result.Rejected, result.Errors.Count));
+    }
+
+    [Fact]
+    public async Task Operation_recorded_by_someone_else_is_not_recorded_twice()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        Assert.True(await RecordAsync());
+        Assert.False(await RecordAsync());
+        Assert.Single(await SavedAsync(app));
+
+        async Task<bool> RecordAsync()
+        {
+            await using var scope = app.Services.CreateAsyncScope();
+            var key = OperationKey.Create(Marketplace.Ozon, "OZ-1", new ProductId(1), OperationKind.Storage).Value;
+            var operation = MarketplaceOperation.Create(key, new DateOnly(2026, 12, 1), 0, default, default, default).Value;
+            var import = new ImportRecord
+            {
+                ImportedAtUtc = DateTime.UtcNow,
+                Marketplace = Marketplace.Ozon,
+                FileName = "report.csv",
+                Added = 1,
+                Updated = 0,
+                Unchanged = 0,
+                Rejected = 0,
+            };
+            return await scope.ServiceProvider.GetRequiredService<IOperationLedger>().TryRecordAsync([operation], import, TestApp.Token);
+        }
     }
 
     [Fact]

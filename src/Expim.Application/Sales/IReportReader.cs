@@ -12,6 +12,6 @@ public sealed record ParsedReport(IReadOnlyList<ReportRow> Rows, IReadOnlyList<R
 
 public sealed record ReportRow(
     int Line, string ExternalId, string ExternalSku, OperationKind Kind, DateOnly Date,
-    int Quantity, long Amount, long Commission, long Logistics);
+    int Quantity, Money Amount, Money Commission, Money Logistics);
 
 public sealed record RowError(int Line, string Message);

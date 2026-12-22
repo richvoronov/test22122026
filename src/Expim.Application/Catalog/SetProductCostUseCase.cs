@@ -7,15 +7,18 @@ namespace Expim.Application.Catalog;
 public sealed class SetProductCostUseCase(IProductCatalog catalog)
 {
     public async Task<Result<ProductCost>> ExecuteAsync(
-        int productId, DateOnly effectiveFrom, long unitCostKopecks, CancellationToken cancellationToken)
+        ProductId productId, DateOnly effectiveFrom, long unitCostKopecks, CancellationToken cancellationToken)
     {
         var product = await catalog.FindAsync(productId, cancellationToken);
         if (product is null)
             return new Failure("Товар не найден", FailureKind.NotFound);
 
-        var cost = product.SetCost(effectiveFrom, unitCostKopecks);
-        if (!cost.Failed)
-            await catalog.SaveAsync(cancellationToken);
+        var unitCost = UnitCost.FromKopecks(unitCostKopecks);
+        if (unitCost.Failed)
+            return unitCost.Failure;
+
+        var cost = product.SetCost(effectiveFrom, unitCost.Value);
+        await catalog.SaveAsync(cancellationToken);
         return cost;
     }
 }

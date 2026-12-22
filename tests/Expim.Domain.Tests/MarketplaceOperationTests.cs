@@ -21,7 +21,15 @@ public sealed class MarketplaceOperationTests
 
         Assert.False(saved.CorrectFrom(Create("A-1", OperationKind.Sale, 1, 100).Value));
         Assert.True(saved.CorrectFrom(Create("A-1", OperationKind.Sale, 1, 120).Value));
-        Assert.Equal(120, saved.CommissionKopecks);
+        Assert.Equal(120, saved.Commission.Kopecks);
+    }
+
+    [Fact]
+    public void Correction_of_another_operation_is_a_programming_error()
+    {
+        var saved = Create("A-1", OperationKind.Sale, 1, 100).Value;
+
+        Assert.Throws<ArgumentException>(() => saved.CorrectFrom(Create("A-1", OperationKind.Return, 1, 100).Value));
     }
 
     [Theory]
@@ -33,10 +41,19 @@ public sealed class MarketplaceOperationTests
     {
         var result = Money.FromRubles(decimal.Parse(rubles, System.Globalization.CultureInfo.InvariantCulture));
 
-        Assert.Equal(kopecks, result.Failed ? null : result.Value);
+        Assert.Equal(kopecks, result.Failed ? null : result.Value.Kopecks);
     }
 
-    private static Result<MarketplaceOperation> Create(string externalId, OperationKind kind, int quantity, long commission) =>
-        MarketplaceOperation.Create(
-            Marketplace.Ozon, new OperationKey(externalId, 1, kind), new DateOnly(2026, 12, 1), quantity, 1000, commission, 0);
+    private static Result<MarketplaceOperation> Create(string externalId, OperationKind kind, int quantity, long commissionKopecks)
+    {
+        var key = OperationKey.Create(Marketplace.Ozon, externalId, new ProductId(1), kind);
+        if (key.Failed)
+            return key.Failure;
+
+        var commission = Money.FromRubles(commissionKopecks / 100m);
+        return commission.Failed
+            ? commission.Failure
+            : MarketplaceOperation.Create(
+                key.Value, new DateOnly(2026, 12, 1), quantity, Money.FromRubles(10).Value, commission.Value, default);
+    }
 }

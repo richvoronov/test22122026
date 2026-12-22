@@ -11,8 +11,6 @@ public sealed class ImportReportUseCase(
 {
     private const int MaxReportedErrors = 100;
 
-    private static readonly DateOnly EarliestDate = new(2015, 1, 1);
-
     public async Task<Result<ImportResult>> ExecuteAsync(
         Marketplace marketplace, string fileName, Stream content, CancellationToken cancellationToken)
     {
@@ -59,8 +57,7 @@ public sealed class ImportReportUseCase(
     {
         var productIds = await catalog.ReadProductIdsBySkuAsync(marketplace, cancellationToken);
 
-        // One mistyped year would move the default period away from the real data
-        var latestDate = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddDays(1);
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
 
         var operations = new Dictionary<OperationKey, MarketplaceOperation>();
         foreach (var row in rows)
@@ -71,22 +68,27 @@ public sealed class ImportReportUseCase(
                 continue;
             }
 
-            if (row.Date < EarliestDate || row.Date > latestDate)
+            if (!MarketplaceOperation.IsPlausibleDate(row.Date, today))
             {
                 errors.Add(new RowError(row.Line, $"дата {row.Date:dd.MM.yyyy} — в будущем или слишком давно"));
                 continue;
             }
 
-            var key = new OperationKey(row.ExternalId, productId, row.Kind);
-            var operation = MarketplaceOperation.Create(
-                marketplace, key, row.Date, row.Quantity, row.Amount, row.Commission, row.Logistics);
-
+            var operation = ToOperation(marketplace, productId, row);
             if (operation.Failed)
                 errors.Add(new RowError(row.Line, operation.Failure.Message));
-            else if (!operations.TryAdd(key, operation.Value))
+            else if (!operations.TryAdd(operation.Value.Key, operation.Value))
                 errors.Add(new RowError(row.Line, $"операция «{row.ExternalId}» уже есть в этом файле"));
         }
 
         return operations;
+    }
+
+    private static Result<MarketplaceOperation> ToOperation(Marketplace marketplace, ProductId productId, ReportRow row)
+    {
+        var key = OperationKey.Create(marketplace, row.ExternalId, productId, row.Kind);
+        return key.Failed
+            ? key.Failure
+            : MarketplaceOperation.Create(key.Value, row.Date, row.Quantity, row.Amount, row.Commission, row.Logistics);
     }
 }

@@ -27,10 +27,9 @@ public sealed class GetAnalyticsUseCase(ISalesFigures figures, IProductCatalog c
 
         var period = created.Value;
         var products = await catalog.ReadAllAsync(cancellationToken);
-        var costs = new CostHistory(products.Values.SelectMany(product => product.Costs));
-        var entries = await LoadAsync(period, marketplace, costs, cancellationToken);
+        var entries = await LoadAsync(period, marketplace, products, cancellationToken);
         var previousTotals = coverage.ComparableWith(period) is { } previous
-            ? PnlDto.ForTotal(Sum(await LoadAsync(previous, marketplace, costs, cancellationToken)))
+            ? PnlDto.ForTotal(Sum(await LoadAsync(previous, marketplace, products, cancellationToken)))
             : null;
 
         var byDay = entries.ToLookup(entry => entry.Date);
@@ -43,29 +42,30 @@ public sealed class GetAnalyticsUseCase(ISalesFigures figures, IProductCatalog c
                 var pnl = Sum(byDay[day]);
                 return new DayDto(day, pnl.Revenue, pnl.Profit);
             })],
-            BuildProducts(entries, products, costs, period.To));
+            BuildProducts(entries, products, period.To));
     }
 
     private async Task<List<Entry>> LoadAsync(
-        Period period, Marketplace? marketplace, CostHistory costs, CancellationToken cancellationToken)
+        Period period, Marketplace? marketplace, IReadOnlyDictionary<ProductId, Product> products,
+        CancellationToken cancellationToken)
     {
         var totals = await figures.ReadTotalsAsync(period, marketplace, cancellationToken);
         return [.. totals.Select(item => new Entry(
             item.ProductId, item.Marketplace, item.Date,
-            ProfitAndLoss.From(item, costs.UnitCostAt(item.ProductId, item.Date))))];
+            ProfitAndLoss.From(item, products[item.ProductId].UnitCostAt(item.Date))))];
     }
 
     private static IReadOnlyList<ProductDto> BuildProducts(
-        List<Entry> entries, IReadOnlyDictionary<int, Product> products, CostHistory costs, DateOnly costDate) =>
+        List<Entry> entries, IReadOnlyDictionary<ProductId, Product> products, DateOnly costDate) =>
         [.. entries.GroupBy(entry => entry.ProductId).Select(group =>
         {
             var product = products[group.Key];
             var total = Sum(group);
             var byMarketplace = ByMarketplace(group);
             return new ProductDto(
-                product.Id, product.Sku, product.Name, product.Category,
-                costs.UnitCostAt(product.Id, costDate),
-                [.. product.Costs.OrderByDescending(cost => cost.EffectiveFrom).Select(cost => new CostDto(cost.EffectiveFrom, cost.UnitCostKopecks))],
+                product.Id.Value, product.Sku, product.Name, product.Category,
+                product.UnitCostAt(costDate)?.Kopecks,
+                [.. product.Costs.OrderByDescending(cost => cost.EffectiveFrom).Select(cost => new CostDto(cost.EffectiveFrom, cost.UnitCost.Kopecks))],
                 PnlDto.ForProduct(total),
                 [.. byMarketplace.Select(item => new MarketplacePnlDto(item.Marketplace, PnlDto.ForProduct(item.Pnl)))],
                 ProductSignals.Detect(total, [.. byMarketplace.Select(item => item.Pnl)]));
@@ -77,5 +77,5 @@ public sealed class GetAnalyticsUseCase(ISalesFigures figures, IProductCatalog c
     private static ProfitAndLoss Sum(IEnumerable<Entry> entries) =>
         entries.Aggregate(ProfitAndLoss.Empty, (total, entry) => total + entry.Pnl);
 
-    private sealed record Entry(int ProductId, Marketplace Marketplace, DateOnly Date, ProfitAndLoss Pnl);
+    private sealed record Entry(ProductId ProductId, Marketplace Marketplace, DateOnly Date, ProfitAndLoss Pnl);
 }
