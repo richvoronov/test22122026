@@ -34,7 +34,7 @@ export const styles = {
     '&[aria-busy=true]': { opacity: '0.55' },
     _tablet: { gridTemplateColumns: 'minmax(0, 1fr)' },
   }),
-  column: css({ display: 'grid', gap: '3', minWidth: '0' }),
+  column: css({ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '3', minWidth: '0' }),
   message: css({
     px: '6',
     py: '16',

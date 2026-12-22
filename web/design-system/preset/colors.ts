@@ -20,13 +20,14 @@ export const colors: SemanticTokens['colors'] = {
   },
   border: {
     DEFAULT: themed('rgba(28, 29, 38, 0.09)', 'rgba(255, 255, 255, 0.09)'),
+    field: themed('#898ea2', '#757a8c'),
     emphasized: themed('#5f74e0', '#7c8ff0'),
     error: themed('#d5404b', '#f28b91'),
     subtle: themed('rgba(28, 29, 38, 0.06)', 'rgba(255, 255, 255, 0.06)'),
   },
   accent: {
-    main: themed('#5468d4', '#5b6fdc'),
-    heavy: themed('#4557bd', '#6d80ea'),
+    main: themed('#5468d4', '#5264d0'),
+    heavy: themed('#4557bd', '#4557bd'),
     second: themed('#5468d4', '#a3b0f7'),
     dark2: themed('#4557bd', '#b4bffa'),
     light2: themed('#e7eafb', '#2b3052'),

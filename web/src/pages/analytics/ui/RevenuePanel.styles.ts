@@ -4,7 +4,7 @@ export const styles = {
   gauge: css({ position: 'relative', display: 'grid', justifyItems: 'center', mb: '3' }),
   center: css({ position: 'absolute', bottom: '0', textAlign: 'center' }),
   margin: css({ fontSizePx: 28, fontWeight: '500', lineHeight: '1.2' }),
-  caption: css({ color: 'fg.muted', fontSizePx: 14 }),
+  caption: css({ maxWidthPx: 150, color: 'fg.muted', fontSizePx: 14, lineHeight: '1.25' }),
   card: css({ px: '4', py: '2', borderRadius: '2xl', bg: 'bg.panel' }),
   table: css({
     width: '100%',

@@ -59,6 +59,7 @@ export const ImportPanel = reatomComponent(() => {
   const result = resultAtom()
   const failure = failureAtom()
   const recentImports = recentImportsResource.data()
+  const isImporting = !importReportAction.ready()
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -80,10 +81,12 @@ export const ImportPanel = reatomComponent(() => {
           width="auto"
           items={MARKETPLACES}
           value={marketplace}
+          disabled={isImporting}
           onValueChange={({ value }) => changeMarketplaceAction(value)}
         />
         <input
           type="file"
+          disabled={isImporting}
           accept=".csv,text/csv"
           aria-label="Файл отчёта"
           className={styles.file}
@@ -108,7 +111,7 @@ export const ImportPanel = reatomComponent(() => {
           variant="solid"
           colorPalette="accent"
           disabled={!file}
-          loading={!importReportAction.ready()}
+          loading={isImporting}
         >
           Загрузить
         </Button>
@@ -117,6 +120,9 @@ export const ImportPanel = reatomComponent(() => {
       {failure && <FormError message={failure} />}
       {result && <Result result={result} />}
 
+      {recentImportsResource.error() && (
+        <FormError message="Не удалось показать последние загрузки" />
+      )}
       {recentImports.length > 0 && (
         <section>
           <h3 className={styles.title}>Последние загрузки</h3>

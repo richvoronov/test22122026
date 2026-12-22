@@ -13,5 +13,5 @@ export const setCostAction = action(async ({ productId, ...cost }: Cost) => {
       body: JSON.stringify(cost),
     }),
   )
-  await wrap(reportResource.retry())
-}, 'setCost.save').extend(withAsync({ status: true }))
+  await wrap(Promise.allSettled([reportResource.retry()]))
+}, 'setCost.save').extend(withAsync())
