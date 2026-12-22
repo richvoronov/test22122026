@@ -28,6 +28,19 @@ public sealed class ImportTests
         Assert.Equal(operations[0].ProductId, operations[1].ProductId);
     }
 
+    [Theory]
+    [InlineData("ozon", "OZ-F;01.12.2026;KTC-001;Прочие удержания;0;55,00;0,00;0,00")]
+    [InlineData("wildberries", "WB-F,2026-12-01,111,Удержание,0,55.00,0.00,0.00")]
+    public async Task Other_fees_of_a_marketplace_are_recorded(string marketplace, string row)
+    {
+        await using var app = await TestApp.StartAsync();
+
+        await app.ImportAsync(marketplace, marketplace == "ozon" ? TestApp.OzonHeader : TestApp.WildberriesHeader, row);
+
+        var fee = Assert.Single(await SavedAsync(app));
+        Assert.Equal((OperationKind.OtherFee, 5500L), (fee.Kind, fee.Amount.Kopecks));
+    }
+
     [Fact]
     public async Task Repeated_import_changes_nothing()
     {

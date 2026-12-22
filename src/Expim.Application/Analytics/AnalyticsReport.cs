@@ -14,7 +14,7 @@ public sealed record AnalyticsReport(
 // Amounts are kopecks, shares go from 0 to 1
 public sealed record PnlDto(
     int SoldUnits, int ReturnedUnits, long Revenue, long Commission, long Logistics, long Advertising,
-    long Storage, long CostOfGoods, long UncostedRevenue, long UncostedContribution, bool IsCostKnown,
+    long Storage, long OtherFees, long CostOfGoods, long Payout, long UncostedRevenue, long UncostedContribution, bool IsCostKnown,
     long? Profit, decimal? Margin, decimal? ReturnRate, decimal? AdvertisingShare)
 {
     public static PnlDto ForTotal(ProfitAndLoss pnl) => Map(pnl, pnl.Profit, pnl.Margin);
@@ -25,7 +25,7 @@ public sealed record PnlDto(
 
     private static PnlDto Map(ProfitAndLoss pnl, long? profit, decimal? margin) => new(
         pnl.SoldUnits, pnl.ReturnedUnits, pnl.Revenue, pnl.Commission, pnl.Logistics, pnl.Advertising,
-        pnl.Storage, pnl.CostOfGoods, pnl.UncostedRevenue, pnl.UncostedContribution, pnl.IsCostKnown,
+        pnl.Storage, pnl.OtherFees, pnl.CostOfGoods, pnl.Payout, pnl.UncostedRevenue, pnl.UncostedContribution, pnl.IsCostKnown,
         profit, Round(margin), Round(pnl.ReturnRate), Round(pnl.AdvertisingShare));
 
     private static decimal? Round(decimal? share) => share is { } value ? decimal.Round(value, 4) : null;

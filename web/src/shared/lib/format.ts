@@ -2,6 +2,7 @@ const rubles = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 })
 const exactRubles = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' })
 const compact = new Intl.NumberFormat('ru-RU', { notation: 'compact', maximumFractionDigits: 1 })
 const decimal = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 })
+const preciseDecimal = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 })
 const dayMonth = new Intl.DateTimeFormat('ru-RU', {
   day: 'numeric',
   month: 'short',
@@ -30,6 +31,9 @@ export const formatShare = (share: number | null): string =>
   share === null
     ? NO_VALUE
     : withMinus(`${decimal.format(withoutNegativeZero(Math.round(share * 1000) / 10))}${NBSP}%`)
+
+export const formatPreciseShare = (share: number | null): string =>
+  share === null ? NO_VALUE : withMinus(`${preciseDecimal.format(share * 100)}${NBSP}%`)
 
 export const formatDay = (isoDate: string): string => dayMonth.format(new Date(isoDate))
 

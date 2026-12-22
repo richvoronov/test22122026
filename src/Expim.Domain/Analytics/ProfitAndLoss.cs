@@ -15,6 +15,7 @@ public sealed record ProfitAndLoss
     public long Logistics { get; private init; }
     public long Advertising { get; private init; }
     public long Storage { get; private init; }
+    public long OtherFees { get; private init; }
     public long CostOfGoods { get; private init; }
 
     public long UncostedRevenue { get; private init; }
@@ -24,13 +25,14 @@ public sealed record ProfitAndLoss
     public bool IsCostKnown { get; private init; } = true;
 
     // Before taxes and company overheads; operations without a cost are left out, not counted as free
-    public long Profit => Contribution - UncostedContribution - CostOfGoods;
+    public long Profit => Payout - UncostedContribution - CostOfGoods;
 
     public decimal? Margin => Ratio(Profit, Revenue - UncostedRevenue);
     public decimal? ReturnRate => Ratio(ReturnedUnits, SoldUnits);
     public decimal? AdvertisingShare => Ratio(Advertising, Revenue);
 
-    private long Contribution => Revenue - Commission - Logistics - Advertising - Storage;
+    // What the marketplace should pay out; a person reconciles it with the payout in the seller account
+    public long Payout => Revenue - Commission - Logistics - Advertising - Storage - OtherFees;
 
     public static ProfitAndLoss From(OperationTotals totals, UnitCost? unitCost)
     {
@@ -54,6 +56,7 @@ public sealed record ProfitAndLoss
             },
             OperationKind.Advertising => new ProfitAndLoss { Advertising = totals.Amount },
             OperationKind.Storage => new ProfitAndLoss { Storage = totals.Amount },
+            OperationKind.OtherFee => new ProfitAndLoss { OtherFees = totals.Amount },
             _ => throw new ArgumentOutOfRangeException(nameof(totals), totals.Kind, "Unknown operation kind"),
         };
 
@@ -63,7 +66,7 @@ public sealed record ProfitAndLoss
             {
                 IsCostKnown = false,
                 UncostedRevenue = entry.Revenue,
-                UncostedContribution = entry.Contribution,
+                UncostedContribution = entry.Payout,
             };
     }
 
@@ -76,6 +79,7 @@ public sealed record ProfitAndLoss
         Logistics = left.Logistics + right.Logistics,
         Advertising = left.Advertising + right.Advertising,
         Storage = left.Storage + right.Storage,
+        OtherFees = left.OtherFees + right.OtherFees,
         CostOfGoods = left.CostOfGoods + right.CostOfGoods,
         UncostedRevenue = left.UncostedRevenue + right.UncostedRevenue,
         UncostedContribution = left.UncostedContribution + right.UncostedContribution,

@@ -51,6 +51,7 @@ export const colors: SemanticTokens['colors'] = {
     logistics: themed('#f2a600', '#d28e05'),
     advertising: themed('#ee7fac', '#e24d8b'),
     storage: themed('#008a17', '#0aac23'),
+    otherFees: themed('#a8329b', '#a94fc0'),
     uncosted: themed('#b9bdca', '#565965'),
     grid: themed('#eceef3', '#2f3039'),
     axis: themed('#c3c7d3', '#565965'),

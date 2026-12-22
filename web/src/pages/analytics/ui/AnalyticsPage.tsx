@@ -1,6 +1,6 @@
 import { reatomComponent } from '@reatom/react'
 
-import { reportResource } from '#entities/analytics/index.ts'
+import { isDemoResource, reportResource } from '#entities/analytics/index.ts'
 import { ImportButton, ImportPanel } from '#features/importReport/index.ts'
 import { Button } from '#shared/ui/index.ts'
 
@@ -21,7 +21,12 @@ export const AnalyticsPage = reatomComponent(() => {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <h1 className={styles.title}>Прибыльность товаров</h1>
+        <div>
+          <h1 className={styles.title}>Прибыльность товаров</h1>
+          {isDemoResource.data() && (
+            <p className={styles.demo}>Демо-данные: товары, продажи и тарифы вымышлены</p>
+          )}
+        </div>
         <ImportButton />
       </header>
       <Filters />

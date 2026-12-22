@@ -1,9 +1,11 @@
 import {
   explainSignal,
+  getLosses,
   SignalBadge,
   sortProducts,
   type Product,
 } from '#entities/analytics/index.ts'
+import { formatRubles } from '#shared/lib/format.ts'
 import { Panel } from '#shared/ui/index.ts'
 
 import { openProductIdAtom } from '../model/products.ts'
@@ -15,8 +17,16 @@ export const AttentionPanel = ({ products }: { products: Product[] }) => {
     { key: 'profit', isDescending: false },
   )
 
+  const losses = getLosses(products)
+
   return (
     <Panel title="Требуют внимания" count={productsWithSignals.length}>
+      {losses > 0 && (
+        <p className={styles.losses}>
+          Убыточные продажи за период стоили {formatRubles(losses)}: столько потеряли товары на тех
+          площадках, где они в минусе.
+        </p>
+      )}
       {productsWithSignals.length === 0 && (
         <p className={styles.empty}>Все товары прибыльны, себестоимость внесена.</p>
       )}

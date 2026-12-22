@@ -126,8 +126,21 @@ export const RevenuePanel = ({ totals, marketplaces }: RevenuePanelProps) => {
               </tr>
             ))}
           </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">К выплате по расчёту</th>
+              {marketplaces.map(({ marketplace, pnl }) => (
+                <td key={marketplace}>{formatRubles(pnl.payout)}</td>
+              ))}
+            </tr>
+          </tfoot>
         </table>
       </div>
+      <p className={styles.note}>
+        К выплате — выручка минус всё, что удержала площадка, до закупки. Сверьте с суммой к оплате
+        в личном кабинете за те же дни: если расходится, загружено не всё или рекламу оплачивали
+        отдельно.
+      </p>
     </Panel>
   )
 }

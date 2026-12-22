@@ -25,6 +25,7 @@ export const styles = {
     letterSpacing: '-0.01em',
     _phone: { fontSizePx: 25 },
   }),
+  demo: css({ mt: '0.5', color: 'fg.muted', fontSizePx: 14 }),
   report: css({
     display: 'grid',
     gridTemplateColumns: 'minmax(0, 1fr) 380px',
