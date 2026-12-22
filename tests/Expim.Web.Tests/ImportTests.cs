@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using Expim.Application.Importing;
 using Expim.Domain.Operations;
 using Microsoft.EntityFrameworkCore;
@@ -93,6 +94,70 @@ public sealed class ImportTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Contains("srid", await response.Content.ReadAsStringAsync(TestApp.Token), StringComparison.Ordinal);
         Assert.Empty(await SavedAsync(app));
+    }
+
+    [Fact]
+    public async Task Large_report_loads_whole()
+    {
+        await using var app = await TestApp.StartAsync();
+        var rows = Enumerable.Range(1, 40_000).Select(number => $"OZ-{number};01.12.2026;KTC-001;Доставка покупателю;1;990,00;168,30;80,00");
+
+        var result = await TestApp.ReadAsync<ImportResult>(await app.ImportAsync("ozon", [TestApp.OzonHeader, .. rows]));
+
+        Assert.Equal(40_000, result.Added);
+    }
+
+    [Fact]
+    public async Task Unclosed_quote_spoils_only_its_own_row()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var result = await TestApp.ReadAsync<ImportResult>(await app.ImportAsync(
+            "ozon",
+            TestApp.OzonHeader,
+            "OZ-2;01.12.2026;\"KTC-001;Доставка покупателю;1;990,00;168,30;80,00",
+            "\"OZ-3\";01.12.2026;\"KTC-001\";Доставка покупателю;1;990,00;168,30;80,00",
+            OzonSale));
+
+        Assert.Equal(2, result.Added);
+        Assert.Equal(2, Assert.Single(result.Errors).Line);
+    }
+
+    [Theory]
+    [InlineData("01.12.2062")]
+    [InlineData("01.12.0206")]
+    public async Task Date_with_a_mistyped_year_is_rejected(string date)
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var result = await TestApp.ReadAsync<ImportResult>(await app.ImportAsync(
+            "ozon", TestApp.OzonHeader, OzonSale.Replace("01.12.2026", date, StringComparison.Ordinal)));
+
+        Assert.Equal((0, 1), (result.Added, result.Rejected));
+    }
+
+    [Fact]
+    public async Task Report_in_another_encoding_is_rejected_whole()
+    {
+        await using var app = await TestApp.StartAsync();
+        var latinHeader = Encoding.UTF8.GetBytes(TestApp.WildberriesHeader + "\nWB-1,2026-12-01,111,");
+
+        // "Продажа" in Windows-1251
+        var response = await app.ImportAsync("wildberries", [.. latinHeader, 0xCF, 0xF0, 0xEE, 0xE4, 0xE0, 0xE6, 0xE0, .. ",1,900.00,180.00,70.00"u8]);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("UTF-8", await response.Content.ReadAsStringAsync(TestApp.Token), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Long_error_list_is_cut_but_counted()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var result = await TestApp.ReadAsync<ImportResult>(
+            await app.ImportAsync("ozon", [TestApp.OzonHeader, .. Enumerable.Repeat("broken", 500)]));
+
+        Assert.Equal((500, 100), (result.Rejected, result.Errors.Count));
     }
 
     [Fact]

@@ -35,6 +35,8 @@ public sealed record MarketplacePnlDto(Marketplace Marketplace, PnlDto Pnl);
 
 public sealed record DayDto(DateOnly Date, long Revenue, long Profit);
 
+public sealed record CostDto(DateOnly EffectiveFrom, long UnitCost);
+
 public sealed record ProductDto(
-    int Id, string Sku, string Name, string Category, long? UnitCost, PnlDto Pnl,
+    int Id, string Sku, string Name, string Category, long? UnitCost, IReadOnlyList<CostDto> Costs, PnlDto Pnl,
     IReadOnlyList<MarketplacePnlDto> Marketplaces, IReadOnlyList<ProductSignal> Signals);

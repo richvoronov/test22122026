@@ -32,6 +32,7 @@ public sealed class ProductSignalsTests
     [Theory]
     [InlineData(20, 3, false)]
     [InlineData(20, 4, true)]
+    [InlineData(10, 2, true)]
     [InlineData(9, 9, false)]
     public void Return_rate_counts_from_ten_sold_units(int sold, int returned, bool isHigh)
     {

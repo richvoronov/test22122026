@@ -16,12 +16,16 @@ public sealed class GetAnalyticsUseCase(ExpimDbContext db)
         if (days is < 1 or > Period.MaxDays)
             return new Failure($"Период должен быть от 1 до {Period.MaxDays} дней");
 
-        var dataFrom = await db.Operations.MinAsync(item => (DateOnly?)item.Date, cancellationToken);
-        var dataTo = await db.Operations.MaxAsync(item => (DateOnly?)item.Date, cancellationToken);
-        if (dataFrom is null || dataTo is null)
+        var coverage = await db.Operations
+            .Where(item => marketplace == null || item.Marketplace == marketplace)
+            .GroupBy(item => item.Marketplace)
+            .Select(group => new { From = group.Min(item => item.Date), To = group.Max(item => item.Date) })
+            .ToListAsync(cancellationToken);
+        if (coverage.Count == 0)
             return (AnalyticsReport?)null;
 
-        var periodTo = to ?? dataTo.Value;
+        var (dataFrom, dataTo) = (coverage.Min(item => item.From), coverage.Max(item => item.To));
+        var periodTo = to ?? dataTo;
         var periodFrom = from ?? DateOnly.FromDayNumber(Math.Max(0, periodTo.DayNumber - days + 1));
         var created = Period.Create(periodFrom, periodTo);
         if (created.Failed)
@@ -31,14 +35,15 @@ public sealed class GetAnalyticsUseCase(ExpimDbContext db)
         var costs = new CostHistory(await db.ProductCosts.AsNoTracking().ToListAsync(cancellationToken));
         var entries = await LoadAsync(period, marketplace, costs, cancellationToken);
 
-        // A previous period only partly covered by data would show fake growth
-        var previousTotals = period.Previous() is { } previous && previous.From >= dataFrom
+        // Days that miss a marketplace, in either period, would show fake growth or decline
+        var previousTotals = period.Previous() is { } previous
+            && previous.From >= coverage.Max(item => item.From) && period.To <= coverage.Min(item => item.To)
             ? PnlDto.ForTotal(Sum(await LoadAsync(previous, marketplace, costs, cancellationToken)))
             : null;
 
         var byDay = entries.ToLookup(entry => entry.Date);
         return new AnalyticsReport(
-            period.From, period.To, dataFrom.Value, dataTo.Value,
+            period.From, period.To, dataFrom, dataTo,
             PnlDto.ForTotal(Sum(entries)), previousTotals,
             [.. ByMarketplace(entries).Select(item => new MarketplacePnlDto(item.Marketplace, PnlDto.ForTotal(item.Pnl)))],
             [.. period.EachDay().Select(day =>
@@ -73,7 +78,8 @@ public sealed class GetAnalyticsUseCase(ExpimDbContext db)
     private async Task<IReadOnlyList<ProductDto>> BuildProductsAsync(
         List<Entry> entries, CostHistory costs, DateOnly costDate, CancellationToken cancellationToken)
     {
-        var products = await db.Products.AsNoTracking().ToDictionaryAsync(product => product.Id, cancellationToken);
+        var products = await db.Products.AsNoTracking().Include(product => product.Costs)
+            .ToDictionaryAsync(product => product.Id, cancellationToken);
 
         return [.. entries.GroupBy(entry => entry.ProductId).Select(group =>
         {
@@ -83,6 +89,7 @@ public sealed class GetAnalyticsUseCase(ExpimDbContext db)
             return new ProductDto(
                 product.Id, product.Sku, product.Name, product.Category,
                 costs.UnitCostAt(product.Id, costDate),
+                [.. product.Costs.OrderByDescending(cost => cost.EffectiveFrom).Select(cost => new CostDto(cost.EffectiveFrom, cost.UnitCostKopecks))],
                 PnlDto.ForProduct(total),
                 [.. byMarketplace.Select(item => new MarketplacePnlDto(item.Marketplace, PnlDto.ForProduct(item.Pnl)))],
                 ProductSignals.Detect(total, [.. byMarketplace.Select(item => item.Pnl)]));

@@ -4,7 +4,7 @@ import { MARKETPLACE_NAME } from './constants.ts'
 import { getPerUnit } from './getPerUnit.ts'
 import type { MarketplacePnl, Pnl, Product, ProductSignal } from './types.ts'
 
-const getLargestExpense = (pnl: Pnl): string => {
+const explainExpenses = (pnl: Pnl): string => {
   const expenses = [
     { name: 'себестоимость', amount: pnl.costOfGoods },
     { name: 'комиссия', amount: pnl.commission },
@@ -13,12 +13,10 @@ const getLargestExpense = (pnl: Pnl): string => {
     { name: 'хранение', amount: pnl.storage },
   ].toSorted((left, right) => right.amount - left.amount)
 
-  return expenses
-    .slice(0, 2)
-    .map(({ name, amount }) =>
-      pnl.revenue > 0 ? `${name} — ${formatShare(amount / pnl.revenue)}` : name,
-    )
-    .join(', ')
+  const [first, second] = expenses.slice(0, 2)
+  if (!first || !second || pnl.revenue <= 0) return 'Выручки за период нет, а расходы есть.'
+  const getShare = (amount: number) => formatShare(amount / pnl.revenue)
+  return `Больше всего забирают: ${first.name} — ${getShare(first.amount)}, ${second.name} — ${getShare(second.amount)} выручки.`
 }
 
 const getMainDifferences = (losing: MarketplacePnl, best: MarketplacePnl): string => {
@@ -63,11 +61,11 @@ export const explainSignal = (signal: ProductSignal, product: Product): string =
     case 'missingCost':
       return 'Прибыль неизвестна. Внесите себестоимость с даты первых продаж.'
     case 'loss':
-      return `Товар теряет ${formatRubles(Math.abs(pnl.profit ?? 0))}. Больше всего забирают: ${getLargestExpense(pnl)} выручки.`
+      return `Товар теряет ${formatRubles(Math.abs(pnl.profit ?? 0))}. ${explainExpenses(pnl)}`
     case 'marketplaceLoss':
       return explainMarketplaceLoss(product)
     case 'lowMargin':
-      return `Маржа ${formatShare(pnl.margin)} — ниже 10 %. Больше всего забирают: ${getLargestExpense(pnl)} выручки.`
+      return `Маржа ${formatShare(pnl.margin)} — ниже 10 %. ${explainExpenses(pnl)}`
     case 'highReturns':
       return `Возвращают ${formatShare(pnl.returnRate)} проданного, порог — 15 %. Логистику возвратов оплачиваем мы.`
     case 'highAdvertising':

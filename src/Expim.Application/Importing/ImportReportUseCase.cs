@@ -7,11 +7,17 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Expim.Application.Importing;
 
-public sealed record ImportResult(int Added, int Updated, int Unchanged, IReadOnlyList<RowError> Errors);
+public sealed record ImportResult(int Added, int Updated, int Unchanged, int Rejected, IReadOnlyList<RowError> Errors);
 
 public sealed class ImportReportUseCase(ExpimDbContext db, TimeProvider clock)
 {
     private const int SqliteConstraint = 19;
+    private const int MaxReportedErrors = 100;
+
+    // SQLite allows 32 766 parameters in one statement
+    private const int MaxSqlParameters = 10_000;
+
+    private static readonly DateOnly EarliestDate = new(2015, 1, 1);
 
     public async Task<Result<ImportResult>> ExecuteAsync(
         Marketplace marketplace, string fileName, Stream content, CancellationToken cancellationToken)
@@ -24,9 +30,14 @@ public sealed class ImportReportUseCase(ExpimDbContext db, TimeProvider clock)
         var incoming = await MatchToProductsAsync(marketplace, parsed.Value.Rows, errors, cancellationToken);
 
         var externalIds = incoming.Keys.Select(key => key.ExternalId).Distinct().ToList();
-        var existing = await db.Operations
-            .Where(operation => operation.Marketplace == marketplace && externalIds.Contains(operation.ExternalId))
-            .ToDictionaryAsync(operation => operation.Key, cancellationToken);
+        var existing = new Dictionary<OperationKey, MarketplaceOperation>();
+        foreach (var chunk in externalIds.Chunk(MaxSqlParameters))
+        {
+            var saved = db.Operations
+                .Where(operation => operation.Marketplace == marketplace && chunk.Contains(operation.ExternalId));
+            await foreach (var operation in saved.AsAsyncEnumerable().WithCancellation(cancellationToken))
+                existing.Add(operation.Key, operation);
+        }
 
         var (added, updated) = (0, 0);
         foreach (var (key, operation) in incoming)
@@ -43,7 +54,7 @@ public sealed class ImportReportUseCase(ExpimDbContext db, TimeProvider clock)
         }
 
         var result = new ImportResult(
-            added, updated, incoming.Count - added - updated, [.. errors.OrderBy(error => error.Line)]);
+            added, updated, incoming.Count - added - updated, errors.Count, [.. errors.OrderBy(error => error.Line).Take(MaxReportedErrors)]);
         db.Imports.Add(new ImportRecord
         {
             ImportedAtUtc = clock.GetUtcNow().UtcDateTime,
@@ -52,7 +63,7 @@ public sealed class ImportReportUseCase(ExpimDbContext db, TimeProvider clock)
             Added = result.Added,
             Updated = result.Updated,
             Unchanged = result.Unchanged,
-            Rejected = result.Errors.Count,
+            Rejected = result.Rejected,
         });
         try
         {
@@ -73,12 +84,21 @@ public sealed class ImportReportUseCase(ExpimDbContext db, TimeProvider clock)
             .Where(listing => listing.Marketplace == marketplace)
             .ToDictionaryAsync(listing => listing.ExternalSku, listing => listing.ProductId, cancellationToken);
 
+        // One mistyped year would move the default period away from the real data
+        var latestDate = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddDays(1);
+
         var operations = new Dictionary<OperationKey, MarketplaceOperation>();
         foreach (var row in rows)
         {
             if (!productIds.TryGetValue(row.ExternalSku, out var productId))
             {
                 errors.Add(new RowError(row.Line, $"артикул «{row.ExternalSku}» не привязан к товару"));
+                continue;
+            }
+
+            if (row.Date < EarliestDate || row.Date > latestDate)
+            {
+                errors.Add(new RowError(row.Line, $"дата {row.Date:dd.MM.yyyy} — в будущем или слишком давно"));
                 continue;
             }
 

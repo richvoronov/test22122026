@@ -37,6 +37,7 @@ const createProduct = (
   name: 'Плед',
   category: 'Дом',
   unitCost: null,
+  costs: [],
   pnl: createPnl(pnl),
   marketplaces: [],
   signals: [],

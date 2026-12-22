@@ -39,9 +39,12 @@ public sealed class TestApp : WebApplicationFactory<Program>
         return app;
     }
 
-    public async Task<HttpResponseMessage> ImportAsync(string marketplace, params string[] lines)
+    public Task<HttpResponseMessage> ImportAsync(string marketplace, params string[] lines) =>
+        ImportAsync(marketplace, Encoding.UTF8.GetBytes(string.Join('\n', lines)));
+
+    public async Task<HttpResponseMessage> ImportAsync(string marketplace, byte[] content)
     {
-        using var file = new ByteArrayContent(Encoding.UTF8.GetBytes(string.Join('\n', lines)));
+        using var file = new ByteArrayContent(content);
         file.Headers.ContentType = new MediaTypeHeaderValue("text/csv");
         using var form = new MultipartFormDataContent { { file, "file", "report.csv" } };
         return await CreateClient().PostAsync(new Uri($"/api/imports/{marketplace}", UriKind.Relative), form, Token);
