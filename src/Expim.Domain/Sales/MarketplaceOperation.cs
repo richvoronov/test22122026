@@ -6,10 +6,13 @@ public enum OperationKind
     Return,
     Advertising,
     Storage,
+
+    // Acquiring, logistics of refused orders, acceptance, fines
+    OtherFee,
 }
 
 // Amounts are never negative, Kind gives them a sign. On a return Amount goes back to the buyer
-// and Commission comes back to us; on advertising and storage Amount is the expense
+// and Commission comes back to us; on every other kind Amount is the expense
 public sealed class MarketplaceOperation
 {
     public const int MaxQuantity = 100_000;
@@ -38,7 +41,7 @@ public sealed class MarketplaceOperation
         if (movesGoods && quantity is <= 0 or > MaxQuantity)
             return new Failure($"количество должно быть от 1 до {MaxQuantity}");
         if (!movesGoods && (commission != default || logistics != default))
-            return new Failure("у рекламы и хранения не бывает комиссии и логистики");
+            return new Failure("комиссия и логистика бывают только у продажи и возврата");
 
         return new MarketplaceOperation
         {

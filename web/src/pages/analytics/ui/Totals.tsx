@@ -55,7 +55,7 @@ export const Totals = ({ report: { totals, previousTotals } }: { report: Analyti
   <Panel id={PAGE_SECTION.Totals} title="Итоги периода">
     <dl className={styles.totals}>
       <Total
-        label="Прибыль"
+        label="Прибыль до налогов"
         value={formatRubles(totals.profit)}
         icon={<WalletIcon size="1.25rem" />}
         iconTone="accent"
@@ -85,7 +85,7 @@ export const Totals = ({ report: { totals, previousTotals } }: { report: Analyti
       />
     </dl>
     <p className={styles.note}>
-      Прибыль — до налогов и общих расходов компании.{' '}
+      Общие расходы компании — зарплаты, аренда, упаковка — в прибыль тоже не входят.{' '}
       {previousTotals
         ? 'Сравнение — с таким же периодом прямо перед этим.'
         : 'Сравнения нет: данные есть не за все дни этого и прошлого периода.'}

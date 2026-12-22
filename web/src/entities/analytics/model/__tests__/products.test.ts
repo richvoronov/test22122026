@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 
 import { explainSignal } from '../explainSignal.ts'
 import { filterProducts } from '../filterProducts.ts'
+import { getLosses } from '../getLosses.ts'
 import { getPointsChange, getRelativeChange } from '../getChange.ts'
 import { sortProducts } from '../sortProducts.ts'
 import type { Pnl, Product } from '../types.ts'
@@ -16,6 +17,8 @@ const createPnl = (pnl: Partial<Pnl>): Pnl => ({
   logistics: 0,
   advertising: 0,
   storage: 0,
+  otherFees: 0,
+  payout: 0,
   costOfGoods: 0,
   uncostedRevenue: 0,
   uncostedContribution: 0,
@@ -105,6 +108,38 @@ test('a loss on one marketplace is explained by the difference from the profitab
   )
 
   expect(plain(explainSignal('marketplaceLoss', product))).toBe(
-    'На Wildberries товар теряет 20 ₽, хотя в целом прибылен. По сравнению с Ozon на каждой штуке выручка меньше на 300 ₽, логистика дороже на 100 ₽.',
+    'На Wildberries товар теряет 20 ₽, хотя в сумме по площадкам прибылен. По сравнению с Ozon на каждой штуке выручка меньше на 300 ₽, логистика дороже на 100 ₽.',
+  )
+})
+
+test('losses count every unprofitable pair of a product and a marketplace', () => {
+  const products = [
+    createProduct(
+      'A',
+      { profit: 40 },
+      {
+        marketplaces: [
+          { marketplace: 'ozon', pnl: createPnl({ profit: 100 }) },
+          { marketplace: 'wildberries', pnl: createPnl({ profit: -60 }) },
+        ],
+      },
+    ),
+    createProduct(
+      'B',
+      { profit: null },
+      {
+        marketplaces: [{ marketplace: 'ozon', pnl: createPnl({ profit: null }) }],
+      },
+    ),
+  ]
+
+  expect(getLosses(products)).toBe(60)
+})
+
+test('a margin just below the threshold does not look equal to it', () => {
+  const product = createProduct('A', { margin: 0.0999, costOfGoods: 60_00, commission: 30_00 })
+
+  expect(plain(explainSignal('lowMargin', product))).toContain(
+    'Маржа до налогов — 9,99 %, порог — 10 %.',
   )
 })

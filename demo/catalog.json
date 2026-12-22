@@ -16,11 +16,11 @@
     "costs": [
       {
         "effectiveFrom": "2026-09-23",
-        "unitCostKopecks": 52000
+        "unitCostKopecks": 41500
       },
       {
         "effectiveFrom": "2026-12-01",
-        "unitCostKopecks": 55100
+        "unitCostKopecks": 44000
       }
     ]
   },
@@ -41,11 +41,11 @@
     "costs": [
       {
         "effectiveFrom": "2026-09-23",
-        "unitCostKopecks": 98000
+        "unitCostKopecks": 71500
       },
       {
         "effectiveFrom": "2026-12-01",
-        "unitCostKopecks": 103900
+        "unitCostKopecks": 75800
       }
     ]
   },
@@ -66,11 +66,11 @@
     "costs": [
       {
         "effectiveFrom": "2026-09-23",
-        "unitCostKopecks": 41000
+        "unitCostKopecks": 30000
       },
       {
         "effectiveFrom": "2026-12-01",
-        "unitCostKopecks": 43500
+        "unitCostKopecks": 31800
       }
     ]
   },
@@ -91,11 +91,11 @@
     "costs": [
       {
         "effectiveFrom": "2026-09-23",
-        "unitCostKopecks": 39000
+        "unitCostKopecks": 21500
       },
       {
         "effectiveFrom": "2026-12-01",
-        "unitCostKopecks": 41300
+        "unitCostKopecks": 22800
       }
     ]
   },
@@ -116,11 +116,11 @@
     "costs": [
       {
         "effectiveFrom": "2026-09-23",
-        "unitCostKopecks": 31000
+        "unitCostKopecks": 24000
       },
       {
         "effectiveFrom": "2026-12-01",
-        "unitCostKopecks": 32900
+        "unitCostKopecks": 25400
       }
     ]
   },
@@ -141,11 +141,11 @@
     "costs": [
       {
         "effectiveFrom": "2026-09-23",
-        "unitCostKopecks": 89000
+        "unitCostKopecks": 58000
       },
       {
         "effectiveFrom": "2026-12-01",
-        "unitCostKopecks": 94300
+        "unitCostKopecks": 61500
       }
     ]
   },
@@ -166,11 +166,11 @@
     "costs": [
       {
         "effectiveFrom": "2026-09-23",
-        "unitCostKopecks": 76000
+        "unitCostKopecks": 54000
       },
       {
         "effectiveFrom": "2026-12-01",
-        "unitCostKopecks": 80600
+        "unitCostKopecks": 57200
       }
     ]
   },
@@ -191,11 +191,11 @@
     "costs": [
       {
         "effectiveFrom": "2026-09-23",
-        "unitCostKopecks": 54000
+        "unitCostKopecks": 42000
       },
       {
         "effectiveFrom": "2026-12-01",
-        "unitCostKopecks": 57200
+        "unitCostKopecks": 44500
       }
     ]
   },
@@ -216,11 +216,11 @@
     "costs": [
       {
         "effectiveFrom": "2026-09-23",
-        "unitCostKopecks": 115000
+        "unitCostKopecks": 77500
       },
       {
         "effectiveFrom": "2026-12-01",
-        "unitCostKopecks": 121900
+        "unitCostKopecks": 82200
       }
     ]
   },
@@ -241,11 +241,11 @@
     "costs": [
       {
         "effectiveFrom": "2026-09-23",
-        "unitCostKopecks": 28000
+        "unitCostKopecks": 19500
       },
       {
         "effectiveFrom": "2026-12-01",
-        "unitCostKopecks": 29700
+        "unitCostKopecks": 20700
       }
     ]
   },
@@ -266,11 +266,11 @@
     "costs": [
       {
         "effectiveFrom": "2026-09-23",
-        "unitCostKopecks": 83000
+        "unitCostKopecks": 47000
       },
       {
         "effectiveFrom": "2026-12-01",
-        "unitCostKopecks": 88000
+        "unitCostKopecks": 49800
       }
     ]
   },

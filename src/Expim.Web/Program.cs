@@ -34,6 +34,7 @@ var api = app.MapGroup("/api");
 api.MapAnalytics();
 api.MapProducts();
 api.MapImports();
+api.MapGet("/about", (IConfiguration configuration) => new { isDemo = configuration.GetValue("Demo:Enabled", true) });
 api.MapFallback(() => Results.Problem("Такого адреса нет", statusCode: StatusCodes.Status404NotFound));
 app.MapFallbackToFile("index.html");
 

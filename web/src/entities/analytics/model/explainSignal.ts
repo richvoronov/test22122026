@@ -1,4 +1,4 @@
-import { formatRubles, formatShare } from '#shared/lib/format.ts'
+import { formatPreciseShare, formatRubles, formatShare } from '#shared/lib/format.ts'
 
 import { MARKETPLACE_NAME } from './constants.ts'
 import { getPerUnit } from './getPerUnit.ts'
@@ -11,6 +11,7 @@ const explainExpenses = (pnl: Pnl): string => {
     { name: 'логистика', amount: pnl.logistics },
     { name: 'реклама', amount: pnl.advertising },
     { name: 'хранение', amount: pnl.storage },
+    { name: 'прочие удержания', amount: pnl.otherFees },
   ].toSorted((left, right) => right.amount - left.amount)
 
   const [first, second] = expenses.slice(0, 2)
@@ -20,8 +21,9 @@ const explainExpenses = (pnl: Pnl): string => {
 }
 
 const getMainDifferences = (losing: MarketplacePnl, best: MarketplacePnl): string => {
-  const getGap = (key: 'revenue' | 'commission' | 'logistics' | 'advertising' | 'storage') =>
-    (getPerUnit(losing.pnl[key], losing.pnl) ?? 0) - (getPerUnit(best.pnl[key], best.pnl) ?? 0)
+  const getGap = (
+    key: 'revenue' | 'commission' | 'logistics' | 'advertising' | 'storage' | 'otherFees',
+  ) => (getPerUnit(losing.pnl[key], losing.pnl) ?? 0) - (getPerUnit(best.pnl[key], best.pnl) ?? 0)
 
   return [
     { text: 'выручка меньше', gap: -getGap('revenue') },
@@ -29,6 +31,7 @@ const getMainDifferences = (losing: MarketplacePnl, best: MarketplacePnl): strin
     { text: 'логистика дороже', gap: getGap('logistics') },
     { text: 'реклама дороже', gap: getGap('advertising') },
     { text: 'хранение дороже', gap: getGap('storage') },
+    { text: 'прочие удержания больше', gap: getGap('otherFees') },
   ]
     .filter(({ gap }) => gap >= 100)
     .toSorted((left, right) => right.gap - left.gap)
@@ -46,7 +49,7 @@ const explainMarketplaceLoss = ({ marketplaces }: Product): string => {
   return others
     .filter(({ pnl }) => (pnl.profit ?? 0) < 0)
     .map((losing) => {
-      const loss = `На ${MARKETPLACE_NAME[losing.marketplace]} товар теряет ${formatRubles(Math.abs(losing.pnl.profit ?? 0))}, хотя в целом прибылен.`
+      const loss = `На ${MARKETPLACE_NAME[losing.marketplace]} товар теряет ${formatRubles(Math.abs(losing.pnl.profit ?? 0))}, хотя в сумме по площадкам прибылен.`
       const differences = getMainDifferences(losing, best)
       return differences
         ? `${loss} По сравнению с ${MARKETPLACE_NAME[best.marketplace]} на каждой штуке ${differences}.`
@@ -65,10 +68,10 @@ export const explainSignal = (signal: ProductSignal, product: Product): string =
     case 'marketplaceLoss':
       return explainMarketplaceLoss(product)
     case 'lowMargin':
-      return `Маржа ${formatShare(pnl.margin)} — ниже 10 %. ${explainExpenses(pnl)}`
+      return `Маржа до налогов — ${formatPreciseShare(pnl.margin)}, порог — 10 %. ${explainExpenses(pnl)}`
     case 'highReturns':
-      return `Возвращают ${formatShare(pnl.returnRate)} проданного, порог — 15 %. Логистику возвратов оплачиваем мы.`
+      return `Возвратов — ${formatPreciseShare(pnl.returnRate)} от продаж за период, порог — 15 %. Их логистика остаётся расходом.`
     case 'highAdvertising':
-      return `Реклама забирает ${formatShare(pnl.advertisingShare)} выручки, порог — 20 %.`
+      return `Реклама забирает ${formatPreciseShare(pnl.advertisingShare)} выручки, порог — 20 %.`
   }
 }

@@ -13,10 +13,12 @@ public sealed class ProfitAndLossTests
         var pnl = Sum(
             Entry(OperationKind.Sale, quantity: 2, amount: 2000_00, commission: 340_00, logistics: 150_00),
             Entry(OperationKind.Advertising, amount: 100_00),
-            Entry(OperationKind.Storage, amount: 10_00));
+            Entry(OperationKind.Storage, amount: 10_00),
+            Entry(OperationKind.OtherFee, amount: 40_00));
 
-        Assert.Equal(2000_00 - 340_00 - 150_00 - 100_00 - 10_00 - 2 * UnitCost, pnl.Profit);
-        Assert.Equal(0.4m, pnl.Margin);
+        Assert.Equal(2000_00 - 340_00 - 150_00 - 100_00 - 10_00 - 40_00, pnl.Payout);
+        Assert.Equal(pnl.Payout - 2 * UnitCost, pnl.Profit);
+        Assert.Equal(0.38m, pnl.Margin);
         Assert.Equal(0.05m, pnl.AdvertisingShare);
     }
 
@@ -55,11 +57,12 @@ public sealed class ProfitAndLossTests
             Entry(OperationKind.Sale, quantity: 3, amount: 900_00, commission: 90_00, logistics: 30_00),
             Entry(OperationKind.Return, quantity: 1, amount: 300_00, commission: 30_00, logistics: 20_00),
             Entry(OperationKind.Advertising, amount: 40_00),
-            Entry(OperationKind.Storage, amount: 5_00));
+            Entry(OperationKind.Storage, amount: 5_00),
+            Entry(OperationKind.OtherFee, amount: 7_00));
 
         Assert.Equal((3, 1), (pnl.SoldUnits, pnl.ReturnedUnits));
         Assert.Equal((600_00, 60_00, 50_00), (pnl.Revenue, pnl.Commission, pnl.Logistics));
-        Assert.Equal((40_00, 5_00), (pnl.Advertising, pnl.Storage));
+        Assert.Equal((40_00, 5_00, 7_00), (pnl.Advertising, pnl.Storage, pnl.OtherFees));
         Assert.Equal(2 * UnitCost, pnl.CostOfGoods);
     }
 

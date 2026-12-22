@@ -11,7 +11,9 @@ export type Pnl = {
   logistics: number
   advertising: number
   storage: number
+  otherFees: number
   costOfGoods: number
+  payout: number
   uncostedRevenue: number
   uncostedContribution: number
   isCostKnown: boolean

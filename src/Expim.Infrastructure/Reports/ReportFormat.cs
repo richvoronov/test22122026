@@ -36,6 +36,7 @@ internal sealed record ReportFormat
             ["Возврат"] = OperationKind.Return,
             ["Продвижение"] = OperationKind.Advertising,
             ["Размещение"] = OperationKind.Storage,
+            ["Прочие удержания"] = OperationKind.OtherFee,
         },
     };
 
@@ -55,6 +56,7 @@ internal sealed record ReportFormat
             ["Возврат"] = OperationKind.Return,
             ["Реклама"] = OperationKind.Advertising,
             ["Хранение"] = OperationKind.Storage,
+            ["Удержание"] = OperationKind.OtherFee,
         },
     };
 }

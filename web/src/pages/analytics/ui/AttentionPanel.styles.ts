@@ -19,5 +19,6 @@ export const styles = {
   name: css({ fontWeight: '500' }),
   badges: css({ display: 'flex', flexWrap: 'wrap', gap: '1' }),
   reason: css({ color: 'fg.muted', fontSizePx: 14 }),
+  losses: css({ px: '1', mb: '3', color: 'fg.muted', fontSizePx: 14 }),
   empty: css({ p: '4', borderRadius: '2xl', bg: 'bg.panel', color: 'fg.muted' }),
 }

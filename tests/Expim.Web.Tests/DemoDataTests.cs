@@ -21,6 +21,19 @@ public sealed class DemoDataTests
         Assert.All(imports, item => Assert.True(item is { Rejected: 0, Added: > 5000 }));
     }
 
+    [Theory]
+    [InlineData("true", true)]
+    [InlineData("false", false)]
+    public async Task Demo_data_is_labelled(string enabled, bool isDemo)
+    {
+        await using var app = new TestApp();
+        await using var demo = app.WithWebHostBuilder(builder => builder.UseSetting("Demo:Enabled", enabled));
+
+        var about = await demo.CreateClient().GetFromJsonAsync<Dictionary<string, bool>>("/api/about", TestApp.Json, TestApp.Token);
+
+        Assert.Equal(isDemo, about!["isDemo"]);
+    }
+
     [Fact]
     public async Task Demo_shows_every_signal()
     {
