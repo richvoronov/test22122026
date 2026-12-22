@@ -1,9 +1,9 @@
 FROM node:24-alpine AS web
 WORKDIR /repo/web
 COPY web/package.json web/package-lock.json ./
-RUN npm ci
+RUN npm ci --ignore-scripts
 COPY web/ ./
-RUN npm run build
+RUN npm run codegen && npm run build
 
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /repo

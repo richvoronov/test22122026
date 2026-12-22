@@ -1,3 +1,7 @@
+import type { ReactNode } from 'react'
+
+import { PercentIcon, ShoppingBagIcon, Undo2Icon, WalletIcon } from 'lucide-react'
+
 import {
   getPointsChange,
   getRelativeChange,
@@ -5,80 +9,88 @@ import {
   type Change,
 } from '#entities/analytics/index.ts'
 import { formatRubles, formatShare } from '#shared/lib/format.ts'
+import { PAGE_SECTION } from '#shared/model/pageSection.ts'
+import { Panel } from '#shared/ui/index.ts'
 
-import styles from './Totals.module.css'
-
-const ARROW: Record<Change['direction'], string> = { up: '↑', down: '↓', same: '' }
-const DIRECTION_NAME: Record<Change['direction'], string> = {
-  up: 'выросло на',
-  down: 'снизилось на',
-  same: '',
-}
+import { change as changeStyle, icon as iconStyle, styles } from './Totals.styles.ts'
 
 type TotalProps = {
   label: string
   value: string
+  icon: ReactNode
+  iconTone: 'accent' | 'positive' | 'neutral' | 'warning'
   change: Change | null
   isGrowthGood?: boolean
-  note?: string
 }
 
-const Total = ({ label, value, change, isGrowthGood = true, note }: TotalProps) => {
-  const isGood = change?.direction === (isGrowthGood ? 'up' : 'down')
+const getChangeText = ({ text, direction }: Change): string => {
+  if (direction === 'same') return 'без изменений'
+  return direction === 'up' ? `больше на ${text}` : `меньше на ${text}`
+}
+
+const Total = ({ label, value, icon, iconTone, change, isGrowthGood = true }: TotalProps) => {
+  const isBetter = change?.direction === (isGrowthGood ? 'up' : 'down')
+  const tone = isBetter ? 'better' : 'worse'
   return (
     <div className={styles.total}>
-      <dt>{label}</dt>
-      <dd>
-        <span className={styles.value}>{value}</span>
-        {change?.direction === 'same' && <span className={styles.note}>без изменений</span>}
-        {change && change.direction !== 'same' && (
-          <span className={isGood ? styles.better : styles.worse}>
-            <span aria-hidden="true">{ARROW[change.direction]} </span>
-            <span className={styles.hidden}>{DIRECTION_NAME[change.direction]} </span>
-            {change.text}
-          </span>
-        )}
-        {note && <span className={styles.note}>{note}</span>}
-      </dd>
+      <span className={iconStyle({ tone: iconTone })} aria-hidden="true">
+        {icon}
+      </span>
+      <div>
+        <dt className={styles.label}>{label}</dt>
+        <dd>
+          <span className={styles.value}>{value}</span>
+          {change && (
+            <span className={changeStyle({ tone: change.direction === 'same' ? 'same' : tone })}>
+              {getChangeText(change)}
+            </span>
+          )}
+        </dd>
+      </div>
     </div>
   )
 }
 
 export const Totals = ({ report: { totals, previousTotals } }: { report: AnalyticsReport }) => (
-  <section aria-label="Итоги периода" className={styles.root}>
+  <Panel id={PAGE_SECTION.Totals} title="Итоги периода">
     <dl className={styles.totals}>
       <Total
         label="Прибыль"
         value={formatRubles(totals.profit)}
+        icon={<WalletIcon size="1.25rem" />}
+        iconTone="accent"
         change={getRelativeChange(totals.profit, previousTotals?.profit ?? null)}
-        note={
-          totals.isCostKnown
-            ? undefined
-            : `не учтено ${formatRubles(totals.uncostedRevenue)} выручки: нет себестоимости`
-        }
       />
       <Total
         label="Маржа"
         value={formatShare(totals.margin)}
+        icon={<PercentIcon size="1.25rem" />}
+        iconTone="positive"
         change={getPointsChange(totals.margin, previousTotals?.margin ?? null)}
       />
       <Total
         label="Выручка"
         value={formatRubles(totals.revenue)}
+        icon={<ShoppingBagIcon size="1.25rem" />}
+        iconTone="neutral"
         change={getRelativeChange(totals.revenue, previousTotals?.revenue ?? null)}
       />
       <Total
         label="Возвраты"
         value={formatShare(totals.returnRate)}
+        icon={<Undo2Icon size="1.25rem" />}
+        iconTone="warning"
         change={getPointsChange(totals.returnRate, previousTotals?.returnRate ?? null)}
         isGrowthGood={false}
       />
     </dl>
-    <p className={styles.footnote}>
+    <p className={styles.note}>
+      Прибыль — до налогов и общих расходов компании.{' '}
       {previousTotals
-        ? 'Изменения — к такому же периоду прямо перед этим. '
-        : 'Сравнения нет: предыдущий период не покрыт данными целиком. '}
-      Прибыль — до налогов и общих расходов компании.
+        ? 'Сравнение — с таким же периодом прямо перед этим.'
+        : 'Сравнения нет: данные есть не за все дни этого и прошлого периода.'}
+      {!totals.isCostKnown &&
+        ` В прибыль не вошли товары без себестоимости: их выручка — ${formatRubles(totals.uncostedRevenue)}, расходы площадок — ${formatRubles(totals.uncostedRevenue - totals.uncostedContribution)}.`}
     </p>
-  </section>
+  </Panel>
 )
