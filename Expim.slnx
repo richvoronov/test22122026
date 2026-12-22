@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Expim.Domain/Expim.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Expim.Domain.Tests/Expim.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
