@@ -1,7 +1,9 @@
-using Expim.Domain.Operations;
+using Expim.Domain.Catalog;
+using Expim.Domain.Sales;
 
 namespace Expim.Domain.Analytics;
 
+// Plain kopecks, not Money: sums go below zero and above the limit of a single amount
 public sealed record ProfitAndLoss
 {
     public static readonly ProfitAndLoss Empty = new();
@@ -30,7 +32,7 @@ public sealed record ProfitAndLoss
 
     private long Contribution => Revenue - Commission - Logistics - Advertising - Storage;
 
-    public static ProfitAndLoss From(OperationTotals totals, long? unitCostKopecks)
+    public static ProfitAndLoss From(OperationTotals totals, UnitCost? unitCost)
     {
         var entry = totals.Kind switch
         {
@@ -40,7 +42,7 @@ public sealed record ProfitAndLoss
                 Revenue = totals.Amount,
                 Commission = totals.Commission,
                 Logistics = totals.Logistics,
-                CostOfGoods = totals.Quantity * (unitCostKopecks ?? 0),
+                CostOfGoods = totals.Quantity * (unitCost?.Kopecks ?? 0),
             },
             OperationKind.Return => new ProfitAndLoss
             {
@@ -48,14 +50,14 @@ public sealed record ProfitAndLoss
                 Revenue = -totals.Amount,
                 Commission = -totals.Commission,
                 Logistics = totals.Logistics,
-                CostOfGoods = -totals.Quantity * (unitCostKopecks ?? 0),
+                CostOfGoods = -totals.Quantity * (unitCost?.Kopecks ?? 0),
             },
             OperationKind.Advertising => new ProfitAndLoss { Advertising = totals.Amount },
             OperationKind.Storage => new ProfitAndLoss { Storage = totals.Amount },
             _ => throw new ArgumentOutOfRangeException(nameof(totals), totals.Kind, "Unknown operation kind"),
         };
 
-        return unitCostKopecks is not null
+        return unitCost is not null
             ? entry
             : entry with
             {
@@ -86,5 +88,5 @@ public sealed record ProfitAndLoss
 }
 
 public sealed record OperationTotals(
-    int ProductId, Marketplace Marketplace, DateOnly Date, OperationKind Kind,
+    ProductId ProductId, Marketplace Marketplace, DateOnly Date, OperationKind Kind,
     int Quantity, long Amount, long Commission, long Logistics);

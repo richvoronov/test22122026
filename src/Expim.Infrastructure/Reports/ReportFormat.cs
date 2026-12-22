@@ -1,9 +1,10 @@
 using System.Globalization;
-using Expim.Domain.Operations;
+using Expim.Domain;
+using Expim.Domain.Sales;
 
-namespace Expim.Application.Importing.Formats;
+namespace Expim.Infrastructure.Reports;
 
-public sealed record ReportFormat
+internal sealed record ReportFormat
 {
     public required Marketplace Marketplace { get; init; }
     public required string Delimiter { get; init; }
@@ -58,7 +59,7 @@ public sealed record ReportFormat
     };
 }
 
-public sealed record ReportColumns(
+internal sealed record ReportColumns(
     string ExternalId, string Date, string ExternalSku, string Kind,
     string Quantity, string Amount, string Commission, string Logistics)
 {

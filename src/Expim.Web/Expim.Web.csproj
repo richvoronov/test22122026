@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
     <ProjectReference Include="../Expim.Application/Expim.Application.csproj" />
+    <ProjectReference Include="../Expim.Infrastructure/Expim.Infrastructure.csproj" />
     <Content Include="../../demo/**" LinkBase="demo" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

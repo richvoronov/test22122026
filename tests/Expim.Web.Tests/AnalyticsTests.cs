@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using Expim.Application.Analytics;
+using Expim.Domain;
 using Expim.Domain.Analytics;
-using Expim.Domain.Operations;
 
 namespace Expim.Web.Tests;
 
@@ -130,6 +130,16 @@ public sealed class AnalyticsTests
         await using var app = await StartWithSalesAsync();
 
         Assert.Equal(HttpStatusCode.BadRequest, (await GetAsync(app, query)).StatusCode);
+    }
+
+    [Theory]
+    [InlineData("2062-12-01")]
+    [InlineData("0206-12-01")]
+    public async Task Cost_date_with_a_mistyped_year_is_a_bad_request(string date)
+    {
+        await using var app = await TestApp.StartAsync();
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await SetCostAsync(app, 1, date, 100)).StatusCode);
     }
 
     [Fact]
