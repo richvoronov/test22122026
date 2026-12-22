@@ -31,6 +31,7 @@ export type Product = {
   name: string
   category: string
   unitCost: number | null
+  costs: { effectiveFrom: string; unitCost: number }[]
   pnl: Pnl
   marketplaces: MarketplacePnl[]
   signals: ProductSignal[]

@@ -4,6 +4,7 @@ export type ImportResult = {
   added: number
   updated: number
   unchanged: number
+  rejected: number
   errors: { line: number; message: string }[]
 }
 

@@ -86,8 +86,36 @@ public sealed class AnalyticsTests
     {
         await using var app = await StartWithSalesAsync();
 
-        Assert.Equal(450_00, (await ReportAsync(app, "?from=2026-12-02&to=2026-12-02")).PreviousTotals?.Profit);
-        Assert.Null((await ReportAsync(app, "?from=2026-12-02&to=2026-12-03")).PreviousTotals);
+        await app.ImportAsync("ozon", TestApp.OzonHeader, "OZ-2;02.12.2026;KTC-001;Доставка покупателю;1;1000,00;170,00;80,00");
+
+        Assert.Equal(450_00, (await ReportAsync(app, "?from=2026-12-02&to=2026-12-02&marketplace=ozon")).PreviousTotals?.Profit);
+        Assert.Null((await ReportAsync(app, "?from=2026-12-01&to=2026-12-02&marketplace=ozon")).PreviousTotals);
+    }
+
+    [Fact]
+    public async Task Comparison_needs_data_of_every_marketplace_for_both_periods()
+    {
+        await using var app = await TestApp.StartAsync();
+        await app.ImportAsync("ozon", TestApp.OzonHeader, Ozon(1), Ozon(2), Ozon(3), Ozon(4));
+        await app.ImportAsync("wildberries", TestApp.WildberriesHeader, Wildberries(3), Wildberries(4));
+
+        Assert.NotNull((await ReportAsync(app, "?from=2026-12-03&to=2026-12-04&marketplace=ozon")).PreviousTotals);
+        Assert.Null((await ReportAsync(app, "?from=2026-12-03&to=2026-12-04&marketplace=wildberries")).PreviousTotals);
+        Assert.Null((await ReportAsync(app, "?from=2026-12-03&to=2026-12-04")).PreviousTotals);
+        Assert.Null((await ReportAsync(app, "?from=2026-12-04&to=2026-12-05&marketplace=ozon")).PreviousTotals);
+
+        static string Ozon(int day) => $"OZ-{day};0{day}.12.2026;KTC-001;Доставка покупателю;1;1000,00;170,00;80,00";
+        static string Wildberries(int day) => $"WB-{day},2026-12-0{day},111,Продажа,1,900.00,180.00,70.00";
+    }
+
+    [Fact]
+    public async Task Cost_without_a_date_is_a_bad_request()
+    {
+        await using var app = await TestApp.StartAsync();
+
+        var response = await app.CreateClient().PutAsJsonAsync("/api/products/1/cost", new { unitCost = 100 }, TestApp.Token);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
     [Theory]
