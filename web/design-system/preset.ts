@@ -9,7 +9,6 @@ import { boxSizePxUtility, pxUtilities } from './preset/pxUtilities.ts'
 import { badgeRecipe } from './preset/recipes/badge.ts'
 import { buttonRecipe } from './preset/recipes/button.ts'
 import { inputRecipe } from './preset/recipes/input.ts'
-import { cardSlotRecipe } from './preset/slot-recipes/card.ts'
 import { drawerSlotRecipe } from './preset/slot-recipes/drawer.ts'
 import { fieldSlotRecipe } from './preset/slot-recipes/field.ts'
 import { segmentGroupSlotRecipe } from './preset/slot-recipes/segmentGroup.ts'
@@ -44,7 +43,6 @@ export const expimPreset = definePreset({
       semanticTokens: { colors },
       recipes: { badge: badgeRecipe, button: buttonRecipe, input: inputRecipe },
       slotRecipes: {
-        card: cardSlotRecipe,
         drawer: drawerSlotRecipe,
         field: fieldSlotRecipe,
         segmentGroup: segmentGroupSlotRecipe,

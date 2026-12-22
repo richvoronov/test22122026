@@ -1,9 +1,11 @@
 import { css } from '#styled-system/css'
 
 export const styles = {
-  list: css({ display: 'grid', gap: '2' }),
+  list: css({ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '2' }),
   card: css({
     display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr)',
+    overflowWrap: 'anywhere',
     gap: '1.5',
     width: '100%',
     p: '3.5',

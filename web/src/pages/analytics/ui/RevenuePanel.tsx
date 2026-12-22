@@ -23,6 +23,14 @@ const UNCOSTED = {
   getAmount: (pnl: Pnl) => pnl.uncostedContribution,
 } as const
 
+const getPartTitle = (name: string, amount: number, revenue: number) =>
+  `${name}: ${formatRubles(amount)}${revenue > 0 ? `, ${formatShare(amount / revenue)} выручки` : ''}`
+
+const getCaption = ({ profit, isCostKnown }: Pnl) => {
+  if ((profit ?? 0) < 0) return 'расходы больше выручки'
+  return isCostKnown ? 'маржа' : 'маржа товаров с\u00a0себестоимостью'
+}
+
 const Gauge = ({ totals }: { totals: Pnl }) => {
   const parts = [...REVENUE_PARTS, UNCOSTED]
     .map(({ key, name, getAmount }) => ({ key, name, amount: Math.max(0, getAmount(totals)) }))
@@ -64,7 +72,7 @@ const Gauge = ({ totals }: { totals: Pnl }) => {
                   }
                   fill={token.var(`colors.chart.${key}`)}
                 >
-                  <title>{`${name}: ${formatRubles(amount)}, ${formatShare(amount / total)}`}</title>
+                  <title>{getPartTitle(name, amount, totals.revenue)}</title>
                 </path>
               )}
             </Arc>
@@ -73,7 +81,7 @@ const Gauge = ({ totals }: { totals: Pnl }) => {
       </svg>
       <div className={styles.center}>
         <p className={styles.margin}>{formatShare(totals.margin)}</p>
-        <p className={styles.caption}>маржа</p>
+        <p className={styles.caption}>{getCaption(totals)}</p>
       </div>
     </div>
   )

@@ -6,8 +6,9 @@ import {
   MARKETPLACE_NAME,
   reportResource,
 } from '#entities/analytics/index.ts'
-import { Input, SegmentGroup } from '#shared/ui/index.ts'
+import { SegmentGroup } from '#shared/ui/index.ts'
 
+import { DateRange } from './DateRange.tsx'
 import { styles } from './Filters.styles.ts'
 
 const PERIODS = ['7', '30', '90'].map((value) => ({ value, label: `${value} дней` }))
@@ -18,16 +19,12 @@ const MARKETPLACES = [
   { value: 'wildberries' as const, label: MARKETPLACE_NAME.wildberries },
 ]
 
+const handleRangeChange = (range: { from: string; to: string }) =>
+  changeFiltersAction({ ...range, days: null })
+
 export const Filters = reatomComponent(() => {
   const filters = filtersComputed()
   const report = reportResource.data()
-  const from = filters.from ?? report?.from ?? ''
-  const to = filters.to ?? report?.to ?? ''
-
-  const handleRangeChange = (range: { from: string; to: string }) => {
-    if (range.from && range.to) changeFiltersAction({ ...range, days: null })
-  }
-
   return (
     <div className={styles.root}>
       <SegmentGroup
@@ -39,25 +36,11 @@ export const Filters = reatomComponent(() => {
           changeFiltersAction({ days: Number(value), from: null, to: null })
         }
       />
-      <div className={styles.range}>
-        <Input
-          className={styles.date}
-          type="date"
-          aria-label="Начало периода"
-          value={from}
-          max={to}
-          onChange={(event) => handleRangeChange({ from: event.target.value, to })}
-        />
-        <span aria-hidden="true">–</span>
-        <Input
-          className={styles.date}
-          type="date"
-          aria-label="Конец периода"
-          value={to}
-          min={from}
-          onChange={(event) => handleRangeChange({ from, to: event.target.value })}
-        />
-      </div>
+      <DateRange
+        from={filters.from ?? report?.from ?? ''}
+        to={filters.to ?? report?.to ?? ''}
+        onChange={handleRangeChange}
+      />
       <SegmentGroup
         aria-label="Площадка"
         className={styles.segments}

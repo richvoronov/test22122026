@@ -1,6 +1,5 @@
 export { Badge } from './Badge/Badge.tsx'
 export { Button } from './Button/Button.tsx'
-export { Card } from './Card/Card.tsx'
 export { Drawer } from './Drawer/Drawer.tsx'
 export { FormError } from './FormError/FormError.tsx'
 export { IconButton } from './IconButton.tsx'

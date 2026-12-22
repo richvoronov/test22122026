@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { reatomComponent } from '@reatom/react'
 import { ArrowDownIcon, ArrowUpIcon, SearchIcon } from 'lucide-react'
 
@@ -36,8 +38,14 @@ const getAriaSort = (isActive: boolean, isDescending: boolean) => {
 }
 
 export const ProductsPanel = reatomComponent(() => {
+  const [query, setQuery] = useState(() => queryAtom())
   const products = visibleProductsComputed()
   const sorting = sortingAtom()
+
+  const handleQueryChange = (text: string) => {
+    setQuery(text)
+    queryAtom.set(text)
+  }
 
   return (
     <Panel
@@ -59,8 +67,8 @@ export const ProductsPanel = reatomComponent(() => {
             startContent={<SearchIcon size="1rem" />}
             placeholder="Название или артикул"
             aria-label="Найти товар"
-            value={queryAtom()}
-            onChange={(event) => queryAtom.set(event.target.value)}
+            value={query}
+            onChange={(event) => handleQueryChange(event.target.value)}
           />
         </>
       }

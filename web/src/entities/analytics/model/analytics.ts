@@ -26,5 +26,5 @@ export const reportResource = computed(async () => {
   const { signal } = abortVar.require()
   return await wrap(request<AnalyticsReport>(`/analytics?${filtersQueryComputed()}`, { signal }))
 }, 'analytics.report').extend(
-  withAsyncData({ initState: undefined as AnalyticsReport | null | undefined, status: true }),
+  withAsyncData({ initState: undefined as AnalyticsReport | null | undefined }),
 )

@@ -27,7 +27,7 @@ export const createFieldVariantStyles = (
   outline: {
     bg: 'bg.panel',
     borderWidth: pxToRem(1),
-    borderColor: 'border',
+    borderColor: 'border.field',
     ...onFocus(focusCondition, { borderColor: 'border.emphasized' }),
     _invalid: {
       borderColor: 'border.error',

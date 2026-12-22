@@ -23,7 +23,13 @@ export const styles = {
   number: css({ textAlign: 'end', whiteSpace: 'nowrap' }),
   negative: css({ color: 'tone.negative' }),
   product: css({ minWidthPx: 240, _phone: { minWidthPx: 190 } }),
-  name: css({ fontWeight: '500', textAlign: 'start', cursor: 'pointer' }),
+  name: css({
+    maxWidthPx: 420,
+    overflowWrap: 'anywhere',
+    fontWeight: '500',
+    textAlign: 'start',
+    cursor: 'pointer',
+  }),
   meta: css({
     display: 'flex',
     flexWrap: 'wrap',
