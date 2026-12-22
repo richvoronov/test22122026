@@ -37,7 +37,17 @@ export const styles = {
     _phone: { fontSizePx: 20 },
   }),
   detail: css({ color: 'fg.muted', fontSizePx: 14 }),
-  note: css({ mt: '3', px: '1', color: 'fg.muted', fontSizePx: 14 }),
+  formula: css({
+    width: 'fit-content',
+    mt: '3',
+    px: '3',
+    py: '1.5',
+    borderWidth: '1px',
+    borderColor: 'border',
+    borderRadius: 'lg',
+    fontSizePx: 14,
+  }),
+  note: css({ mt: '2', px: '1', color: 'fg.muted', fontSizePx: 14 }),
 }
 
 export const icon = cva({
