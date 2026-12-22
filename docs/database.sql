@@ -24,6 +24,7 @@ CREATE INDEX "IX_Listings_ProductId" ON "Listings" ("ProductId");
 
 CREATE TABLE "Receipts" (
     "Id" INTEGER NOT NULL CONSTRAINT "PK_Receipts" PRIMARY KEY AUTOINCREMENT,
+    "RequestId" TEXT NOT NULL,
     "ProductId" INTEGER NOT NULL,
     "Date" TEXT NOT NULL,
     "Quantity" INTEGER NOT NULL,
@@ -32,6 +33,8 @@ CREATE TABLE "Receipts" (
 );
 
 CREATE INDEX "IX_Receipts_ProductId_Date" ON "Receipts" ("ProductId", "Date");
+
+CREATE UNIQUE INDEX "IX_Receipts_RequestId" ON "Receipts" ("RequestId");
 
 CREATE TABLE "Operations" (
     "Id" INTEGER NOT NULL CONSTRAINT "PK_Operations" PRIMARY KEY AUTOINCREMENT,

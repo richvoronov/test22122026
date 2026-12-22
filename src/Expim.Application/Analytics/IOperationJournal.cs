@@ -6,7 +6,7 @@ namespace Expim.Application.Analytics;
 
 public interface IOperationJournal
 {
-    Task<IReadOnlyList<JournalEntry>> ReadAsync(Period period, Marketplace? marketplace, CancellationToken cancellationToken);
+    Task<IReadOnlyList<JournalEntry>> ReadAsync(Period period, CancellationToken cancellationToken);
 }
 
 public sealed record JournalEntry(

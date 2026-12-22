@@ -24,6 +24,9 @@ internal static class CostedSaving
             : null;
         try
         {
+            // Costs go first: a batch cannot be deleted while a sale still refers to it
+            foreach (var productId in changed)
+                await ClearCostsAsync(db, productId, cancellationToken);
             await db.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException exception) when (exception.InnerException is SqliteException { SqliteErrorCode: SqliteConstraint })
@@ -32,7 +35,7 @@ internal static class CostedSaving
         }
 
         foreach (var productId in changed)
-            await RecalculateAsync(db, productId, cancellationToken);
+            await AllocateAsync(db, productId, cancellationToken);
         await db.SaveChangesAsync(cancellationToken);
 
         // The next recalculation deletes these rows past the change tracker
@@ -44,7 +47,7 @@ internal static class CostedSaving
         return true;
     }
 
-    private static async Task RecalculateAsync(ExpimDbContext db, ProductId productId, CancellationToken cancellationToken)
+    private static async Task AllocateAsync(ExpimDbContext db, ProductId productId, CancellationToken cancellationToken)
     {
         var batches = await db.Receipts.AsNoTracking()
             .Where(receipt => receipt.ProductId == productId)
@@ -56,15 +59,17 @@ internal static class CostedSaving
             .Select(operation => new { operation.Id, operation.Kind, operation.Date, operation.Quantity, operation.Marketplace, operation.ExternalId })
             .ToListAsync(cancellationToken);
 
-        await db.CostAllocations
-            .Where(allocation => db.Operations.Any(operation => operation.Id == allocation.OperationId && operation.ProductId == productId))
-            .ExecuteDeleteAsync(cancellationToken);
         db.CostAllocations.AddRange(FifoCosting.Allocate(batches, movements.Select(item => new StockMovement(
             item.Id, item.Kind == OperationKind.Sale ? StockMovementKind.Sale : StockMovementKind.Return,
             item.Date, item.Quantity, $"{item.Marketplace}:{item.ExternalId}"))));
     }
 
+    private static Task<int> ClearCostsAsync(ExpimDbContext db, ProductId productId, CancellationToken cancellationToken) =>
+        db.CostAllocations
+            .Where(allocation => db.Operations.Any(operation => operation.Id == allocation.OperationId && operation.ProductId == productId))
+            .ExecuteDeleteAsync(cancellationToken);
+
     private static bool IsChanged<T>(Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<T> entry) where T : class =>
-        entry.State is EntityState.Added or EntityState.Modified
+        entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted
         || entry.ComplexProperties.Any(property => property.IsModified);
 }

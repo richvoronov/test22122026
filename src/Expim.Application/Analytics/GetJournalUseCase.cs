@@ -12,7 +12,7 @@ public sealed record Journal(
 // Cost is null when some units have no batch; IsCounted is false when the product is left out of the profit
 public sealed record OperationDto(
     long Id, string Number, DateOnly Date, Marketplace Marketplace, int ProductId, string ProductName, OperationKind Kind,
-    int Quantity, long Amount, long Commission, long Logistics, long? Cost, bool IsCounted, IReadOnlyList<UsedBatch> Batches);
+    int Quantity, long Amount, long Commission, long Logistics, long? Cost, bool IsCounted, bool IsManual, IReadOnlyList<UsedBatch> Batches);
 
 public sealed record ReceiptDto(
     int Id, DateOnly Date, int ProductId, string ProductName, int Quantity, long UnitCost, int Remaining);
@@ -27,17 +27,17 @@ public sealed class GetJournalUseCase(IOperationJournal journal, IStockFigures s
             return period.Failure;
 
         var products = await catalog.ReadAllAsync(cancellationToken);
-        var entries = await journal.ReadAsync(period.Value, marketplace, cancellationToken);
+        var entries = await journal.ReadAsync(period.Value, cancellationToken);
         var costs = entries.ToDictionary(entry => entry.Id, CostOf);
         var uncounted = entries.Where(entry => costs[entry.Id] is null).Select(entry => entry.ProductId).ToHashSet();
         var balances = await stock.ReadBalancesAsync(to, cancellationToken);
 
         return new Journal(
             from, to,
-            [.. entries.Select(entry => new OperationDto(
+            [.. entries.Where(entry => marketplace is null || entry.Marketplace == marketplace).Select(entry => new OperationDto(
                 entry.Id, entry.Number, entry.Date, entry.Marketplace, entry.ProductId.Value, products[entry.ProductId].Name,
                 entry.Kind, entry.Quantity, entry.Amount, entry.Commission, entry.Logistics, costs[entry.Id],
-                !uncounted.Contains(entry.ProductId), entry.Batches))],
+                !uncounted.Contains(entry.ProductId), OperationKey.IsManualNumber(entry.Number), entry.Batches))],
             [.. balances.OrderByDescending(batch => batch.Date).ThenByDescending(batch => batch.ReceiptId.Value)
                 .Select(batch => new ReceiptDto(
                     batch.ReceiptId.Value, batch.Date, batch.ProductId.Value, products[batch.ProductId].Name,

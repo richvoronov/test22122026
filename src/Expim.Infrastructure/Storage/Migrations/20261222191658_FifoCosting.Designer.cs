@@ -13,8 +13,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Expim.Infrastructure.Storage.Migrations;
 
 [DbContext(typeof(ExpimDbContext))]
-[Migration("20261222185926_FifoCosting")]
-partial class _20261222185926_FifoCosting
+[Migration("20261222191658_FifoCosting")]
+partial class _20261222191658_FifoCosting
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -112,11 +112,17 @@ partial class _20261222185926_FifoCosting
                 b.Property<int>("Quantity")
                     .HasColumnType("INTEGER");
 
+                b.Property<Guid>("RequestId")
+                    .HasColumnType("TEXT");
+
                 b.Property<long>("UnitCost")
                     .HasColumnType("INTEGER")
                     .HasColumnName("UnitCostKopecks");
 
                 b.HasKey("Id");
+
+                b.HasIndex("RequestId")
+                    .IsUnique();
 
                 b.HasIndex("ProductId", "Date");
 

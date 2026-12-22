@@ -15,7 +15,8 @@ public sealed class GetAnalyticsUseCase(ISalesFigures figures, IStockFigures sto
         if (days is < 1 or > Period.MaxDays)
             return new Failure($"Период должен быть от 1 до {Period.MaxDays} дней");
 
-        var coverage = await figures.ReadCoverageAsync(marketplace, cancellationToken);
+        // The warehouse is shared, so a marketplace filter must not move the period and the stock with it
+        var coverage = await figures.ReadCoverageAsync(null, cancellationToken);
         if (coverage is null)
             return (AnalyticsReport?)null;
 
@@ -28,9 +29,10 @@ public sealed class GetAnalyticsUseCase(ISalesFigures figures, IStockFigures sto
 
         var period = created.Value;
         var products = await catalog.ReadAllAsync(cancellationToken);
-        var entries = await LoadAsync(period, marketplace, cancellationToken);
-        var previousTotals = coverage.ComparableWith(period) is { } previous
-            ? PnlDto.ForTotal(Sum(await LoadAsync(previous, marketplace, cancellationToken)))
+        var (entries, gaps) = await LoadAsync(period, marketplace, cancellationToken);
+        var ownCoverage = marketplace is null ? coverage : await figures.ReadCoverageAsync(marketplace, cancellationToken);
+        var previousTotals = ownCoverage?.ComparableWith(period) is { } previous
+            ? PnlDto.ForTotal(Sum((await LoadAsync(previous, marketplace, cancellationToken)).Entries))
             : null;
         var balances = (await stock.ReadBalancesAsync(period.To, cancellationToken)).ToLookup(batch => batch.ProductId);
 
@@ -44,22 +46,29 @@ public sealed class GetAnalyticsUseCase(ISalesFigures figures, IStockFigures sto
                 var pnl = Sum(byDay[day]);
                 return new DayDto(day, pnl.Revenue, pnl.Profit);
             })],
-            BuildProducts(entries, products, balances),
+            BuildProducts(entries, gaps, products, balances),
             StockOf(balances.SelectMany(batches => batches)));
     }
 
-    // One sale without a batch makes the profit of its product unknown, so the whole product leaves the total
-    private async Task<List<Entry>> LoadAsync(Period period, Marketplace? marketplace, CancellationToken cancellationToken)
+    // One unit of unknown cost makes the profit of its product unknown on every marketplace: the batches are shared
+    private async Task<(List<Entry> Entries, IReadOnlyDictionary<ProductId, CostGap> Gaps)> LoadAsync(
+        Period period, Marketplace? marketplace, CancellationToken cancellationToken)
     {
-        var totals = await figures.ReadTotalsAsync(period, marketplace, cancellationToken);
-        var uncosted = totals.Where(item => item.MissingUnits > 0).Select(item => item.ProductId).ToHashSet();
-        return [.. totals.Select(item => new Entry(
-            item.ProductId, item.Marketplace, item.Date, item.MissingUnits,
-            ProfitAndLoss.From(item, !uncosted.Contains(item.ProductId))))];
+        var totals = await figures.ReadTotalsAsync(period, cancellationToken);
+        var gaps = totals.Where(item => !item.Gap.IsEmpty).GroupBy(item => item.ProductId).ToDictionary(
+            group => group.Key,
+            group => new CostGap(group.Sum(item => item.Gap.MissingUnits), group.Sum(item => item.Gap.UnmatchedReturns)));
+        return (
+            [.. totals
+                .Where(item => marketplace is null || item.Marketplace == marketplace)
+                .Select(item => new Entry(
+                    item.ProductId, item.Marketplace, item.Date, ProfitAndLoss.From(item, !gaps.ContainsKey(item.ProductId))))],
+            gaps);
     }
 
     private static IReadOnlyList<ProductDto> BuildProducts(
-        List<Entry> entries, IReadOnlyDictionary<ProductId, Product> products, ILookup<ProductId, BatchBalance> balances)
+        List<Entry> entries, IReadOnlyDictionary<ProductId, CostGap> gaps,
+        IReadOnlyDictionary<ProductId, Product> products, ILookup<ProductId, BatchBalance> balances)
     {
         var byProduct = entries.ToLookup(entry => entry.ProductId);
         return [.. byProduct.Select(group => group.Key)
@@ -67,14 +76,15 @@ public sealed class GetAnalyticsUseCase(ISalesFigures figures, IStockFigures sto
             .Select(productId =>
             {
                 var product = products[productId];
+                var gap = gaps.GetValueOrDefault(productId);
                 var total = Sum(byProduct[productId]);
                 var byMarketplace = ByMarketplace(byProduct[productId]);
                 return new ProductDto(
                     product.Id.Value, product.Sku, product.Name, product.Category,
-                    StockOf(balances[productId]), byProduct[productId].Sum(entry => entry.MissingUnits),
+                    StockOf(balances[productId]), gap.MissingUnits, gap.UnmatchedReturns,
                     PnlDto.ForProduct(total),
                     [.. byMarketplace.Select(item => new MarketplacePnlDto(item.Marketplace, PnlDto.ForProduct(item.Pnl)))],
-                    ProductSignals.Detect(total, [.. byMarketplace.Select(item => item.Pnl)]));
+                    ProductSignals.Detect(total, [.. byMarketplace.Select(item => item.Pnl)], gap));
             })
             .OrderByDescending(product => product.Pnl.Revenue)];
     }
@@ -89,5 +99,5 @@ public sealed class GetAnalyticsUseCase(ISalesFigures figures, IStockFigures sto
     private static ProfitAndLoss Sum(IEnumerable<Entry> entries) =>
         entries.Aggregate(ProfitAndLoss.Empty, (total, entry) => total + entry.Pnl);
 
-    private sealed record Entry(ProductId ProductId, Marketplace Marketplace, DateOnly Date, int MissingUnits, ProfitAndLoss Pnl);
+    private sealed record Entry(ProductId ProductId, Marketplace Marketplace, DateOnly Date, ProfitAndLoss Pnl);
 }

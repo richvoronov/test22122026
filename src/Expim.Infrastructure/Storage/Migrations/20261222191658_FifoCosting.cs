@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Expim.Infrastructure.Storage.Migrations;
 
 /// <inheritdoc />
-public partial class _20261222185926_FifoCosting : Migration
+public partial class _20261222191658_FifoCosting : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -20,6 +20,7 @@ public partial class _20261222185926_FifoCosting : Migration
             {
                 Id = table.Column<int>(type: "INTEGER", nullable: false)
                     .Annotation("Sqlite:Autoincrement", true),
+                RequestId = table.Column<Guid>(type: "TEXT", nullable: false),
                 ProductId = table.Column<int>(type: "INTEGER", nullable: false),
                 Date = table.Column<DateOnly>(type: "TEXT", nullable: false),
                 Quantity = table.Column<int>(type: "INTEGER", nullable: false),
@@ -70,6 +71,12 @@ public partial class _20261222185926_FifoCosting : Migration
             name: "IX_Receipts_ProductId_Date",
             table: "Receipts",
             columns: new[] { "ProductId", "Date" });
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Receipts_RequestId",
+            table: "Receipts",
+            column: "RequestId",
+            unique: true);
     }
 
     /// <inheritdoc />

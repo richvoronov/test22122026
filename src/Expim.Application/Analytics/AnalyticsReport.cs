@@ -40,5 +40,5 @@ public sealed record DayDto(DateOnly Date, long Revenue, long Profit);
 public sealed record StockDto(int Units, long Value);
 
 public sealed record ProductDto(
-    int Id, string Sku, string Name, string Category, StockDto Stock, int MissingUnits, PnlDto Pnl,
+    int Id, string Sku, string Name, string Category, StockDto Stock, int MissingUnits, int UnmatchedReturns, PnlDto Pnl,
     IReadOnlyList<MarketplacePnlDto> Marketplaces, IReadOnlyList<ProductSignal> Signals);

@@ -17,6 +17,7 @@ const createOperation = (operation: Partial<Operation>): Operation => ({
   logistics: 0,
   cost: 0,
   isCounted: true,
+  isManual: false,
   batches: [],
   ...operation,
 })

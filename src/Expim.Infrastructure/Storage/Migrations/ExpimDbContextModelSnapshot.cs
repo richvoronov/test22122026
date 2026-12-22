@@ -17,7 +17,7 @@ partial class ExpimDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222185926_FifoCosting";
+    public override string LastMigrationId => "20261222191658_FifoCosting";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -114,11 +114,17 @@ partial class ExpimDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("Quantity")
                     .HasColumnType("INTEGER");
 
+                b.Property<Guid>("RequestId")
+                    .HasColumnType("TEXT");
+
                 b.Property<long>("UnitCost")
                     .HasColumnType("INTEGER")
                     .HasColumnName("UnitCostKopecks");
 
                 b.HasKey("Id");
+
+                b.HasIndex("RequestId")
+                    .IsUnique();
 
                 b.HasIndex("ProductId", "Date");
 

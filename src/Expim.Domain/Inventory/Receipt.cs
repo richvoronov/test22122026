@@ -7,8 +7,9 @@ public sealed class Receipt
 
     private static readonly DateOnly EarliestDate = new(2015, 1, 1);
 
-    private Receipt(ProductId productId, DateOnly date, int quantity, UnitCost unitCost)
+    private Receipt(Guid requestId, ProductId productId, DateOnly date, int quantity, UnitCost unitCost)
     {
+        RequestId = requestId;
         ProductId = productId;
         Date = date;
         Quantity = quantity;
@@ -16,18 +17,22 @@ public sealed class Receipt
     }
 
     public ReceiptId Id { get; private set; }
+
+    // Set by the client, so a repeated request does not create a second receipt
+    public Guid RequestId { get; private set; }
     public ProductId ProductId { get; private set; }
     public DateOnly Date { get; private set; }
     public int Quantity { get; private set; }
     public UnitCost UnitCost { get; private set; }
 
-    public static Result<Receipt> Create(ProductId productId, DateOnly date, int quantity, UnitCost unitCost, DateOnly today)
+    public static Result<Receipt> Create(
+        Guid requestId, ProductId productId, DateOnly date, int quantity, UnitCost unitCost, DateOnly today)
     {
         if (quantity is < 1 or > MaxQuantity)
             return new Failure($"Количество должно быть от 1 до {MaxQuantity}");
         if (date < EarliestDate || date > today.AddDays(1))
             return new Failure("Дата поступления — в будущем или слишком давно");
-        return new Receipt(productId, date, quantity, unitCost);
+        return new Receipt(requestId, productId, date, quantity, unitCost);
     }
 }
 

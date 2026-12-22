@@ -23,6 +23,6 @@ public sealed class ReceiptTests
     public void Receipt_keeps_its_price() => Assert.Equal(800_00, Create(1, "2026-12-01").Value.UnitCost.Kopecks);
 
     private static Result<Receipt> Create(int quantity, string date) => Receipt.Create(
-        new ProductId(1), DateOnly.Parse(date, System.Globalization.CultureInfo.InvariantCulture), quantity,
+        Guid.NewGuid(), new ProductId(1), DateOnly.Parse(date, System.Globalization.CultureInfo.InvariantCulture), quantity,
         UnitCost.FromKopecks(800_00).Value, Today);
 }

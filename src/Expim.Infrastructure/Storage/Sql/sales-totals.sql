@@ -24,5 +24,4 @@ SELECT
 FROM Operations AS operation
 LEFT JOIN OperationCosts AS cost ON cost.OperationId = operation.Id
 WHERE operation.Date BETWEEN @from AND @to
-  AND (@marketplace IS NULL OR operation.Marketplace = @marketplace)
 GROUP BY operation.ProductId, operation.Marketplace, operation.Date, operation.Kind

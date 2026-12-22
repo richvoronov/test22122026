@@ -1,5 +1,4 @@
 using Expim.Application.Analytics;
-using Expim.Domain;
 using Expim.Domain.Analytics;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,11 +7,11 @@ namespace Expim.Infrastructure.Storage;
 internal sealed class OperationJournal(ExpimDbContext db) : IOperationJournal
 {
     public async Task<IReadOnlyList<JournalEntry>> ReadAsync(
-        Period period, Marketplace? marketplace, CancellationToken cancellationToken)
+        Period period, CancellationToken cancellationToken)
     {
         var (from, to) = (period.From, period.To);
         var operations = db.Operations.AsNoTracking()
-            .Where(item => item.Date >= from && item.Date <= to && (marketplace == null || item.Marketplace == marketplace));
+            .Where(item => item.Date >= from && item.Date <= to);
 
         var batches = await (
             from operation in operations

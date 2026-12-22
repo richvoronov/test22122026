@@ -95,5 +95,10 @@ public sealed record OperationTotals(
     ProductId ProductId, Marketplace Marketplace, DateOnly Date, OperationKind Kind,
     int Quantity, long Amount, long Commission, long Logistics, long Cost, int CostedUnits)
 {
-    public int MissingUnits => Kind is OperationKind.Sale or OperationKind.Return ? Quantity - CostedUnits : 0;
+    public CostGap Gap => Kind switch
+    {
+        OperationKind.Sale => new CostGap(Quantity - CostedUnits, 0),
+        OperationKind.Return => new CostGap(0, Quantity - CostedUnits),
+        _ => default,
+    };
 }

@@ -33,7 +33,7 @@ internal sealed class DemoDataSeeder(ExpimDbContext db, ImportReportUseCase impo
                 db.Products.Add(product);
                 await db.SaveChangesAsync(cancellationToken);
                 foreach (var receipt in demo.Receipts)
-                    _ = (await addReceipt.ExecuteAsync(product.Id, receipt.Date, receipt.Quantity, receipt.UnitCostKopecks, cancellationToken)).Value;
+                    _ = (await addReceipt.ExecuteAsync(Guid.NewGuid(), product.Id, receipt.Date, receipt.Quantity, receipt.UnitCostKopecks, cancellationToken)).Value;
             }
         }
 

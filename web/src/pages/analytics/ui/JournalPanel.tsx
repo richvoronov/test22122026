@@ -13,10 +13,11 @@ import {
   type Operation,
   type Receipt,
 } from '#entities/journal/index.ts'
-import { formatDay, formatRubles } from '#shared/lib/format.ts'
+import { deleteFailureAtom, DeleteButton } from '#features/deleteOperation/index.ts'
+import { formatDay, formatRubles, formatUnits } from '#shared/lib/format.ts'
 import { useVisibleCount } from '#shared/lib/useVisibleCount.ts'
 import { PAGE_SECTION } from '#shared/model/pageSection.ts'
-import { Button, Panel, SegmentGroup, Table } from '#shared/ui/index.ts'
+import { Button, FormError, Panel, SegmentGroup, Table } from '#shared/ui/index.ts'
 import { cx } from '#styled-system/css'
 
 import { styles } from './JournalPanel.styles.ts'
@@ -41,18 +42,19 @@ const Head = ({ columns }: { columns: string[] }) => (
           {name}
         </Table.ColumnHeader>
       ))}
+      <Table.ColumnHeader className={styles.action} />
     </Table.Row>
   </Table.Head>
 )
 
 const OperationRow = ({ operation }: { operation: Operation }) => {
-  const profit = getProfit(operation)
+  const profit = operation.isCounted ? getProfit(operation) : null
   return (
     <Table.Row className={styles.row}>
       <Table.Cell className={styles.date}>{formatDay(operation.date)}</Table.Cell>
       <Table.Cell className={styles.name}>
         {OPERATION_NAME[operation.kind]}: {operation.productName}
-        {operation.quantity > 0 && `, ${operation.quantity} шт.`}
+        {operation.quantity > 0 && `, ${formatUnits(operation.quantity)}`}
         <span className={styles.meta}>
           {MARKETPLACE_NAME[operation.marketplace]}, № {operation.number}
         </span>
@@ -69,6 +71,15 @@ const OperationRow = ({ operation }: { operation: Operation }) => {
       <Table.Cell className={cx(styles.number, (profit ?? 0) < 0 && styles.negative)}>
         {formatRubles(profit)}
       </Table.Cell>
+      <Table.Cell className={styles.action}>
+        {operation.isManual && operation.kind === 'sale' && (
+          <DeleteButton
+            path={`/sales/${encodeURIComponent(operation.number)}`}
+            label="Удалить продажу"
+            question={`Удалить продажу «${operation.productName}», ${formatUnits(operation.quantity)}? Её реклама тоже удалится.`}
+          />
+        )}
+      </Table.Cell>
     </Table.Row>
   )
 }
@@ -77,14 +88,21 @@ const ReceiptRow = ({ receipt }: { receipt: Receipt }) => (
   <Table.Row className={styles.row}>
     <Table.Cell className={styles.date}>{formatDay(receipt.date)}</Table.Cell>
     <Table.Cell className={styles.name}>{receipt.productName}</Table.Cell>
-    <Table.Cell className={styles.number}>{receipt.quantity} шт.</Table.Cell>
+    <Table.Cell className={styles.number}>{formatUnits(receipt.quantity)}</Table.Cell>
     <Table.Cell className={styles.number}>{formatRubles(receipt.unitCost)}</Table.Cell>
     <Table.Cell className={styles.number}>
       {formatRubles(receipt.quantity * receipt.unitCost)}
     </Table.Cell>
-    <Table.Cell className={styles.number}>{receipt.remaining} шт.</Table.Cell>
+    <Table.Cell className={styles.number}>{formatUnits(receipt.remaining)}</Table.Cell>
     <Table.Cell className={styles.number}>
       {formatRubles(receipt.remaining * receipt.unitCost)}
+    </Table.Cell>
+    <Table.Cell className={styles.action}>
+      <DeleteButton
+        path={`/receipts/${receipt.id}`}
+        label="Удалить поступление"
+        question={`Удалить поступление «${receipt.productName}», ${formatUnits(receipt.quantity)}? Себестоимость продаж пересчитается.`}
+      />
     </Table.Cell>
   </Table.Row>
 )
@@ -128,6 +146,7 @@ export const JournalPanel = reatomComponent(() => {
         </Table.Root>
         {journal && count === 0 && <p className={styles.empty}>За этот период операций нет.</p>}
       </div>
+      {deleteFailureAtom() && <FormError message={deleteFailureAtom() ?? ''} />}
       {journalResource.error() && (
         <p className={styles.empty} role="alert">
           Не удалось загрузить операции.

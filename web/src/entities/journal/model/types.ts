@@ -18,6 +18,7 @@ export type Operation = {
   logistics: number
   cost: number | null
   isCounted: boolean
+  isManual: boolean
   batches: UsedBatch[]
 }
 

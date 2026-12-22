@@ -63,6 +63,8 @@ export const explainSignal = (signal: ProductSignal, product: Product): string =
   switch (signal) {
     case 'shortage':
       return `Продано больше, чем поступило, на ${product.missingUnits} шт. Прибыль неизвестна: добавьте поступление с датой до этих продаж.`
+    case 'unmatchedReturn':
+      return `Для возврата ${product.unmatchedReturns} шт. не нашлась продажа, поэтому прибыль неизвестна. Проверьте номер и дату возврата и загружена ли сама продажа.`
     case 'loss':
       return `Товар теряет ${formatRubles(Math.abs(pnl.profit ?? 0))}. ${explainExpenses(pnl)}`
     case 'marketplaceLoss':

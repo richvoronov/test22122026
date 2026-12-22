@@ -49,10 +49,14 @@ public sealed class DemoDataTests
 
         var report = await GetAsync<AnalyticsReport>(demo, "/api/analytics");
 
-        Assert.Equal(Enum.GetValues<ProductSignal>(), report.Products.SelectMany(product => product.Signals).Distinct().Order());
+        // Every return in the generated data belongs to a sale
+        Assert.Equal(Enum.GetValues<ProductSignal>().Except([ProductSignal.UnmatchedReturn]), report.Products.SelectMany(product => product.Signals).Distinct().Order());
         Assert.NotNull(report.PreviousTotals);
 
         var journal = await GetAsync<Journal>(demo, "/api/journal?from=2026-09-23&to=2026-12-21");
+        Assert.Equal(
+            journal.Receipts.Sum(receipt => receipt.Quantity),
+            journal.Operations.Sum(item => item.Batches.Sum(batch => batch.Quantity)) + journal.Receipts.Sum(receipt => receipt.Remaining));
         Assert.Equal(
             journal.Receipts.Sum(receipt => receipt.Quantity * receipt.UnitCost),
             journal.Operations.Sum(item => item.Batches.Sum(batch => batch.Quantity * batch.UnitCost))

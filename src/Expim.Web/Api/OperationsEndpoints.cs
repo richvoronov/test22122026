@@ -3,13 +3,14 @@ using Expim.Application.Catalog;
 using Expim.Application.Inventory;
 using Expim.Application.Sales;
 using Expim.Domain;
+using Expim.Domain.Inventory;
 
 namespace Expim.Web.Api;
 
-internal sealed record NewReceiptRequest(int ProductId, DateOnly Date, int Quantity, long UnitCost);
+internal sealed record NewReceiptRequest(Guid RequestId, int ProductId, DateOnly Date, int Quantity, long UnitCost);
 
 internal sealed record NewSaleRequest(
-    Marketplace Marketplace, int ProductId, DateOnly Date, int Quantity,
+    Guid RequestId, Marketplace Marketplace, int ProductId, DateOnly Date, int Quantity,
     long UnitPrice, long Commission, long Logistics, long Advertising);
 
 internal static class OperationsEndpoints
@@ -20,6 +21,8 @@ internal static class OperationsEndpoints
         api.MapGet("/journal", GetJournal);
         api.MapPost("/receipts", AddReceipt);
         api.MapPost("/sales", AddSale);
+        api.MapDelete("/receipts/{id:int}", DeleteReceipt);
+        api.MapDelete("/sales/{number}", DeleteSale);
     }
 
     private static async Task<IResult> GetProducts(GetProductsUseCase getProducts, CancellationToken cancellationToken) =>
@@ -36,17 +39,31 @@ internal static class OperationsEndpoints
         NewReceiptRequest request, AddReceiptUseCase addReceipt, CancellationToken cancellationToken)
     {
         var receipt = await addReceipt.ExecuteAsync(
-            new ProductId(request.ProductId), request.Date, request.Quantity, request.UnitCost, cancellationToken);
-        return receipt.Failed ? ApiProblem.From(receipt.Failure) : Results.Ok(new { id = receipt.Value.Value });
+            request.RequestId, new ProductId(request.ProductId), request.Date, request.Quantity, request.UnitCost, cancellationToken);
+        return receipt.Failed ? ApiProblem.From(receipt.Failure) : Results.NoContent();
     }
 
     private static async Task<IResult> AddSale(NewSaleRequest request, AddSaleUseCase addSale, CancellationToken cancellationToken)
     {
         var sale = await addSale.ExecuteAsync(
             new NewSale(
-                request.Marketplace, new ProductId(request.ProductId), request.Date, request.Quantity,
+                request.RequestId, request.Marketplace, new ProductId(request.ProductId), request.Date, request.Quantity,
                 request.UnitPrice, request.Commission, request.Logistics, request.Advertising),
             cancellationToken);
         return sale.Failed ? ApiProblem.From(sale.Failure) : Results.Ok(sale.Value);
+    }
+
+    private static async Task<IResult> DeleteReceipt(
+        int id, DeleteReceiptUseCase deleteReceipt, CancellationToken cancellationToken)
+    {
+        var deleted = await deleteReceipt.ExecuteAsync(new ReceiptId(id), cancellationToken);
+        return deleted.Failed ? ApiProblem.From(deleted.Failure) : Results.NoContent();
+    }
+
+    private static async Task<IResult> DeleteSale(
+        string number, DeleteSaleUseCase deleteSale, CancellationToken cancellationToken)
+    {
+        var deleted = await deleteSale.ExecuteAsync(number, cancellationToken);
+        return deleted.Failed ? ApiProblem.From(deleted.Failure) : Results.NoContent();
     }
 }

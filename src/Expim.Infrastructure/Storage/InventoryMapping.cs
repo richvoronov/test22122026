@@ -13,6 +13,7 @@ internal sealed class InventoryMapping : IEntityTypeConfiguration<Receipt>, IEnt
     {
         builder.Property(receipt => receipt.Id).ValueGeneratedOnAdd().UseAutoincrement();
         builder.HasOne<Product>().WithMany().HasForeignKey(receipt => receipt.ProductId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(receipt => receipt.RequestId).IsUnique();
         builder.HasIndex(receipt => new { receipt.ProductId, receipt.Date });
         builder.Property(receipt => receipt.UnitCost)
             .HasColumnName("UnitCostKopecks")

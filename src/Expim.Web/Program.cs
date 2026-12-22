@@ -18,6 +18,8 @@ builder.Services.AddScoped<GetProductsUseCase>();
 builder.Services.AddScoped<GetJournalUseCase>();
 builder.Services.AddScoped<AddReceiptUseCase>();
 builder.Services.AddScoped<AddSaleUseCase>();
+builder.Services.AddScoped<DeleteReceiptUseCase>();
+builder.Services.AddScoped<DeleteSaleUseCase>();
 builder.Services.AddResponseCompression();
 builder.Services.AddProblemDetails();
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);

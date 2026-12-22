@@ -2,6 +2,13 @@ import { css } from '#styled-system/css'
 
 export const styles = {
   formula: css({ color: 'fg.muted' }),
+  excluded: css({
+    mt: '3',
+    p: '3',
+    borderRadius: 'xl',
+    bg: 'tone.warningBg',
+    color: 'tone.warning',
+  }),
   total: css({ fontSizePx: 28, fontWeight: '500', lineHeight: '1.2' }),
   list: css({ display: 'grid' }),
   line: css({

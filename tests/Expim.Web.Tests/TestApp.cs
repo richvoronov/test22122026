@@ -45,7 +45,7 @@ public sealed class TestApp : WebApplicationFactory<Program>
         await CreateClient().PostAsJsonAsync(path, body, Token);
 
     public async Task ReceiveAsync(int productId, string date, int quantity, long unitCost) =>
-        Assert.Equal(HttpStatusCode.OK, (await PostAsync("/api/receipts", new { productId, date, quantity, unitCost })).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await PostAsync("/api/receipts", new { requestId = Guid.NewGuid(), productId, date, quantity, unitCost })).StatusCode);
 
     public Task<HttpResponseMessage> ImportAsync(string marketplace, params string[] lines) =>
         ImportAsync(marketplace, Encoding.UTF8.GetBytes(string.Join('\n', lines)));

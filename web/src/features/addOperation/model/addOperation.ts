@@ -13,6 +13,8 @@ import type { Marketplace } from '#entities/analytics/index.ts'
 import { refreshReportAction } from '#entities/journal/index.ts'
 import { request } from '#shared/api/request.ts'
 
+import { postOnce } from './postOnce.ts'
+
 export type OperationType = 'sale' | 'receipt'
 type ProductOption = { id: number; sku: string; name: string }
 
@@ -42,20 +44,13 @@ export const productOptionsResource = computed(async () => {
   return (await wrap(request<ProductOption[]>('/products', { signal }))) ?? []
 }, 'addOperation.products').extend(withAsyncData({ initState: [] as ProductOption[] }))
 
-const postJson = <T>(path: string, body: object) =>
-  request<T>(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-
 export const addReceiptAction = action(async (receipt: NewReceipt) => {
-  await wrap(postJson('/receipts', receipt))
+  await wrap(postOnce('/receipts', receipt))
   await wrap(refreshReportAction())
 }, 'addOperation.addReceipt').extend(withAsync())
 
 export const addSaleAction = action(async (sale: NewSale) => {
-  const added = await wrap(postJson<{ missingUnits: number }>('/sales', sale))
+  const added = await wrap(postOnce<{ missingUnits: number }>('/sales', sale))
   await wrap(refreshReportAction())
   return added?.missingUnits ?? 0
 }, 'addOperation.addSale').extend(withAsync())

@@ -41,6 +41,7 @@ const createProduct = (
   category: 'Дом',
   stock: { units: 0, value: 0 },
   missingUnits: 0,
+  unmatchedReturns: 0,
   pnl: createPnl(pnl),
   marketplaces: [],
   signals: [],

@@ -71,7 +71,7 @@ const Total = ({
 
 const getExpenses = (pnl: Pnl) => pnl.revenue - pnl.payout
 const getShareText = (amount: number, { revenue }: Pnl) =>
-  revenue > 0 ? `${formatShare(amount / revenue)} выручки` : 'продаж нет'
+  revenue > 0 ? `${formatShare(amount / revenue)} выручки` : 'выручки нет'
 
 export const Totals = ({
   report: { totals, previousTotals: previous, stock },
@@ -129,7 +129,7 @@ export const Totals = ({
       Прибыль = выручка − расходы − себестоимость. Нажмите на показатель, чтобы увидеть операции.
       {previous && ' Сравнение — с таким же периодом прямо перед этим.'}
       {!totals.isCostKnown &&
-        ` Не вошли товары, проданные без поступления: их выручка — ${formatRubles(totals.uncostedRevenue)}, расходы — ${formatRubles(totals.uncostedRevenue - totals.uncostedContribution)}.`}
+        ` В прибыль не вошли товары, где не хватает поступлений или продаж для возврата: их выручка — ${formatRubles(totals.uncostedRevenue)}, расходы — ${formatRubles(totals.uncostedRevenue - totals.uncostedContribution)}.`}
     </p>
   </Panel>
 )

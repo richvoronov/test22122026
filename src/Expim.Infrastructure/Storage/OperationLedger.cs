@@ -33,16 +33,26 @@ internal sealed class OperationLedger(ExpimDbContext db) : IOperationLedger
         return await db.TrySaveWithCostsAsync(cancellationToken);
     }
 
-    public async Task AddAsync(IReadOnlyCollection<MarketplaceOperation> operations, CancellationToken cancellationToken)
+    public Task<bool> TryAddAsync(IReadOnlyCollection<MarketplaceOperation> operations, CancellationToken cancellationToken)
     {
         db.Operations.AddRange(operations);
-        if (!await db.TrySaveWithCostsAsync(cancellationToken))
-            throw new InvalidOperationException("The number of a manual sale is random and must not repeat");
+        return db.TrySaveWithCostsAsync(cancellationToken);
     }
 
-    public Task<int> ReadCostedUnitsAsync(long operationId, CancellationToken cancellationToken) =>
-        db.CostAllocations.Where(allocation => allocation.OperationId == operationId)
-            .SumAsync(allocation => allocation.Quantity, cancellationToken);
+    public async Task<bool> DeleteAsync(string number, CancellationToken cancellationToken)
+    {
+        var operations = await db.Operations.Where(operation => operation.ExternalId == number).ToListAsync(cancellationToken);
+        db.Operations.RemoveRange(operations);
+        return operations.Count > 0 && await db.TrySaveWithCostsAsync(cancellationToken);
+    }
+
+    public Task<int> ReadMissingUnitsAsync(OperationKey sale, CancellationToken cancellationToken) =>
+        db.Operations
+            .Where(operation => operation.Marketplace == sale.Marketplace && operation.ExternalId == sale.ExternalId
+                && operation.ProductId == sale.ProductId && operation.Kind == sale.Kind)
+            .Select(operation => operation.Quantity - db.CostAllocations
+                .Where(allocation => allocation.OperationId == operation.Id).Sum(allocation => allocation.Quantity))
+            .SingleAsync(cancellationToken);
 
     public async Task<IReadOnlyList<ImportRecord>> ReadRecentImportsAsync(int count, CancellationToken cancellationToken) =>
         await db.Imports.AsNoTracking().OrderByDescending(item => item.Id).Take(count).ToListAsync(cancellationToken);

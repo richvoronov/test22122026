@@ -1,7 +1,13 @@
 export type Marketplace = 'ozon' | 'wildberries'
 
 export type ProductSignal =
-  'shortage' | 'loss' | 'marketplaceLoss' | 'lowMargin' | 'highReturns' | 'highAdvertising'
+  | 'shortage'
+  | 'unmatchedReturn'
+  | 'loss'
+  | 'marketplaceLoss'
+  | 'lowMargin'
+  | 'highReturns'
+  | 'highAdvertising'
 
 export type Pnl = {
   soldUnits: number
@@ -36,6 +42,7 @@ export type Product = {
   category: string
   stock: Stock
   missingUnits: number
+  unmatchedReturns: number
   pnl: Pnl
   marketplaces: MarketplacePnl[]
   signals: ProductSignal[]

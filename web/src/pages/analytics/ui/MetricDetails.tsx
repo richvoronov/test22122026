@@ -36,14 +36,18 @@ const OperationMeta = ({ metric, operation }: { metric: Metric; operation: Opera
   if (metric === 'expenses' && movesGoods)
     return (
       <>
-        комиссия {formatExactRubles(operation.commission)}, логистика{' '}
-        {formatExactRubles(operation.logistics)}
+        комиссия{' '}
+        {formatExactRubles(
+          operation.kind === 'sale' ? operation.commission : -operation.commission,
+        )}
+        , логистика {formatExactRubles(operation.logistics)}
       </>
     )
   if (metric === 'profit' && movesGoods)
     return (
       <>
-        {formatExactRubles(getRevenue(operation))} − {formatExactRubles(getExpenses(operation))} −{' '}
+        выручка {formatExactRubles(getRevenue(operation))}, расходы{' '}
+        {formatExactRubles(getExpenses(operation))}, себестоимость{' '}
         {formatExactRubles(operation.cost ?? 0)}
       </>
     )
@@ -81,7 +85,18 @@ const Line = ({ metric, line }: { metric: Metric; line: MetricLine }) => {
   )
 }
 
-const MetricLines = ({ metric, lines }: { metric: Metric; lines: MetricLine[] }) => {
+const getExcludedNames = (metric: Metric, operations: Operation[]): string[] =>
+  metric === 'profit' || metric === 'cost'
+    ? [
+        ...new Set(
+          operations.filter(({ isCounted }) => !isCounted).map(({ productName }) => productName),
+        ),
+      ]
+    : []
+
+type MetricLinesProps = { metric: Metric; lines: MetricLine[]; excludedNames: string[] }
+
+const MetricLines = ({ metric, lines, excludedNames }: MetricLinesProps) => {
   const [visibleCount, showMore] = useVisibleCount()
   const total = lines.reduce((sum, { amount }) => sum + amount, 0)
   return (
@@ -89,6 +104,11 @@ const MetricLines = ({ metric, lines }: { metric: Metric; lines: MetricLine[] })
       <div>
         <p className={styles.total}>{formatExactRubles(total)}</p>
         <p className={styles.formula}>{METRICS[metric].formula}</p>
+        {excludedNames.length > 0 && (
+          <p className={styles.excluded}>
+            Не вошли: {excludedNames.join(', ')}. Себестоимость этих товаров неизвестна.
+          </p>
+        )}
       </div>
       <ul className={styles.list}>
         {lines.slice(0, visibleCount).map((line) => (
@@ -127,7 +147,12 @@ export const MetricDetails = reatomComponent(() => {
       onClose={() => openMetricAtom.set(null)}
     >
       {metric && journal && (
-        <MetricLines key={metric} metric={metric} lines={getMetricLines(metric, journal)} />
+        <MetricLines
+          key={metric}
+          metric={metric}
+          lines={getMetricLines(metric, journal)}
+          excludedNames={getExcludedNames(metric, journal.operations)}
+        />
       )}
       {metric && !journal && <p className={styles.formula}>Загружаем операции…</p>}
     </SidePanel>

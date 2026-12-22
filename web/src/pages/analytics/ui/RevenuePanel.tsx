@@ -19,7 +19,7 @@ const GAP = 0.03
 
 const UNCOSTED = {
   key: 'uncosted',
-  name: 'Без поступления',
+  name: 'Не учтено',
   getAmount: (pnl: Pnl) => pnl.uncostedContribution,
 } as const
 
@@ -28,11 +28,12 @@ const getPartTitle = (name: string, amount: number, revenue: number) =>
 
 const getCaption = ({ profit, isCostKnown }: Pnl) => {
   if ((profit ?? 0) < 0) return 'расходы больше выручки'
-  return isCostKnown ? 'маржа' : 'маржа без товаров, где\u00a0не хватает поступлений'
+  return isCostKnown ? 'маржа' : 'маржа без товаров с\u00a0неизвестной себестоимостью'
 }
 
 const SUMMARY = [
   { name: 'Выручка', getAmount: (pnl: Pnl) => pnl.revenue },
+  { name: 'Расходы', getAmount: (pnl: Pnl) => pnl.revenue - pnl.payout },
   { name: 'К выплате', getAmount: (pnl: Pnl) => pnl.payout },
   { name: 'Прибыль', getAmount: (pnl: Pnl) => pnl.profit },
 ]
@@ -147,9 +148,7 @@ export const RevenuePanel = ({ totals, marketplaces }: RevenuePanelProps) => {
         </table>
       </div>
       <p className={styles.note}>
-        К выплате — выручка минус всё, что удержала площадка, до закупки. Сверьте с суммой к оплате
-        в личном кабинете за те же дни: если расходится, загружено не всё или рекламу оплачивали
-        отдельно.
+        К выплате — выручка минус удержания площадки. Сравните с суммой к оплате в личном кабинете.
       </p>
     </Panel>
   )

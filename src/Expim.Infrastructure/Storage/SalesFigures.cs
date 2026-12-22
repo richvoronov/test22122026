@@ -25,13 +25,12 @@ internal sealed class SalesFigures(ExpimDbContext db) : ISalesFigures
     }
 
     public async Task<IReadOnlyList<OperationTotals>> ReadTotalsAsync(
-        Period period, Marketplace? marketplace, CancellationToken cancellationToken)
+        Period period, CancellationToken cancellationToken)
     {
         var rows = await db.Database.SqlQueryRaw<TotalsRow>(
             SqlQueries.SalesTotals,
             new SqliteParameter("@from", period.From),
-            new SqliteParameter("@to", period.To),
-            new SqliteParameter("@marketplace", (object?)marketplace?.ToString() ?? DBNull.Value)).ToListAsync(cancellationToken);
+            new SqliteParameter("@to", period.To)).ToListAsync(cancellationToken);
 
         return [.. rows.Select(row => new OperationTotals(
             new ProductId(row.ProductId), Enum.Parse<Marketplace>(row.Marketplace), row.Date, Enum.Parse<OperationKind>(row.Kind),

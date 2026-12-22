@@ -5,7 +5,7 @@ using Expim.Domain.Sales;
 namespace Expim.Application.Sales;
 
 public sealed record NewSale(
-    Marketplace Marketplace, ProductId ProductId, DateOnly Date, int Quantity,
+    Guid RequestId, Marketplace Marketplace, ProductId ProductId, DateOnly Date, int Quantity,
     long UnitPrice, long Commission, long Logistics, long Advertising);
 
 // MissingUnits were sold but never received, so their cost and the product's profit are unknown
@@ -24,7 +24,7 @@ public sealed class AddSaleUseCase(IProductCatalog catalog, IOperationLedger led
         if (sale.Quantity is < 1 or > MarketplaceOperation.MaxQuantity)
             return new Failure($"Количество должно быть от 1 до {MarketplaceOperation.MaxQuantity}");
 
-        var number = $"Р-{Guid.NewGuid().ToString("N")[..8]}";
+        var number = OperationKey.ManualNumber(sale.RequestId);
         var operations = new List<MarketplaceOperation>();
         List<(OperationKind Kind, long Amount, long Commission, long Logistics)> parts =
             [(OperationKind.Sale, sale.UnitPrice * sale.Quantity, sale.Commission, sale.Logistics)];
@@ -47,7 +47,8 @@ public sealed class AddSaleUseCase(IProductCatalog catalog, IOperationLedger led
             operations.Add(operation.Value);
         }
 
-        await ledger.AddAsync(operations, cancellationToken);
-        return new AddedSale(number, sale.Quantity - await ledger.ReadCostedUnitsAsync(operations[0].Id, cancellationToken));
+        // False means the same request has already been stored: answer as the first time
+        _ = await ledger.TryAddAsync(operations, cancellationToken);
+        return new AddedSale(number, await ledger.ReadMissingUnitsAsync(operations[0].Key, cancellationToken));
     }
 }

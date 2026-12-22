@@ -21,7 +21,14 @@ export const styles = {
     _hover: { boxShadow: 'cardRaised2' },
     _phone: { p: '3', _first: { gridColumn: '1 / -1' } },
   }),
-  label: css({ display: 'flex', alignItems: 'center', gap: '2', mb: '1', color: 'fg.muted' }),
+  label: css({
+    display: 'flex',
+    alignItems: 'center',
+    gap: '2',
+    mb: '1',
+    color: 'fg.muted',
+    _phone: { gap: '1.5', fontSizePx: 14 },
+  }),
   value: css({
     fontSizePx: 24,
     fontWeight: '500',
