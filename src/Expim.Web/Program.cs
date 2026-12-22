@@ -42,6 +42,7 @@ var api = app.MapGroup("/api");
 api.MapAnalytics();
 api.MapOperations();
 api.MapImports();
+app.MapGet("/health", () => Results.Ok());
 api.MapGet("/about", () => new { demoDataset });
 api.MapFallback(() => Results.Problem("Такого адреса нет", statusCode: StatusCodes.Status404NotFound));
 app.MapFallbackToFile("index.html");
