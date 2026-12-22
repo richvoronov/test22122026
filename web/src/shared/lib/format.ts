@@ -1,4 +1,5 @@
 const rubles = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 })
+const exactRubles = new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB' })
 const compact = new Intl.NumberFormat('ru-RU', { notation: 'compact', maximumFractionDigits: 1 })
 const decimal = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 })
 const dayMonth = new Intl.DateTimeFormat('ru-RU', {
@@ -17,6 +18,8 @@ export const formatRubles = (kopecks: number | null): string =>
   kopecks === null
     ? NO_VALUE
     : withMinus(`${rubles.format(withoutNegativeZero(Math.round(kopecks / 100)))}${NBSP}₽`)
+
+export const formatExactRubles = (kopecks: number): string => exactRubles.format(kopecks / 100)
 
 export const formatCompactRubles = (kopecks: number): string =>
   withMinus(compact.format(kopecks / 100))

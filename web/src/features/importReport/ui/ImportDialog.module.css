@@ -1,0 +1,49 @@
+.form {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+
+.form input {
+  max-width: 100%;
+}
+
+.form a {
+  color: var(--accent);
+}
+
+.hint {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.rejected {
+  margin-top: 8px;
+  color: var(--negative);
+}
+
+.errors {
+  overflow: auto;
+  max-height: 240px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.errors li {
+  padding: 4px 0;
+}
+
+.imports {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.imports li {
+  display: grid;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
