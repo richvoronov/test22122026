@@ -1,72 +1,72 @@
+import { reatomComponent } from '@reatom/react'
+
 import {
+  changeFiltersAction,
+  filtersComputed,
   MARKETPLACE_NAME,
-  type AnalyticsFilters,
-  type AnalyticsReport,
+  reportResource,
 } from '#entities/analytics/index.ts'
-import inputStyles from '#shared/ui/Input.module.css'
-import { SegmentedControl } from '#shared/ui/SegmentedControl.tsx'
+import { Input, SegmentGroup } from '#shared/ui/index.ts'
 
-import styles from './Filters.module.css'
+import { styles } from './Filters.styles.ts'
 
-const PERIODS = [
-  { value: 7, label: '7 дней' },
-  { value: 30, label: '30 дней' },
-  { value: 90, label: '90 дней' },
-]
+const PERIODS = ['7', '30', '90'].map((value) => ({ value, label: `${value} дней` }))
 
 const MARKETPLACES = [
-  { value: null, label: 'Все площадки' },
+  { value: 'all' as const, label: 'Все площадки' },
   { value: 'ozon' as const, label: MARKETPLACE_NAME.ozon },
   { value: 'wildberries' as const, label: MARKETPLACE_NAME.wildberries },
 ]
 
-type FiltersProps = {
-  filters: AnalyticsFilters
-  report: AnalyticsReport | null
-  onChange: (patch: Partial<AnalyticsFilters>) => void
-}
-
-export const Filters = ({ filters, report, onChange }: FiltersProps) => {
+export const Filters = reatomComponent(() => {
+  const filters = filtersComputed()
+  const report = reportResource.data()
   const from = filters.from ?? report?.from ?? ''
   const to = filters.to ?? report?.to ?? ''
 
   const handleRangeChange = (range: { from: string; to: string }) => {
-    if (range.from && range.to) onChange({ ...range, days: null })
+    if (range.from && range.to) changeFiltersAction({ ...range, days: null })
   }
 
   return (
     <div className={styles.root}>
-      <SegmentedControl
-        label="Период"
-        options={PERIODS}
-        value={filters.days}
-        onChange={(days) => onChange({ days, from: null, to: null })}
+      <SegmentGroup
+        aria-label="Период"
+        className={styles.segments}
+        items={PERIODS}
+        value={filters.days === null ? null : String(filters.days)}
+        onValueChange={({ value }) =>
+          changeFiltersAction({ days: Number(value), from: null, to: null })
+        }
       />
       <div className={styles.range}>
-        <input
+        <Input
+          className={styles.date}
           type="date"
-          className={inputStyles.input}
           aria-label="Начало периода"
           value={from}
           max={to}
           onChange={(event) => handleRangeChange({ from: event.target.value, to })}
         />
         <span aria-hidden="true">–</span>
-        <input
+        <Input
+          className={styles.date}
           type="date"
-          className={inputStyles.input}
           aria-label="Конец периода"
           value={to}
           min={from}
           onChange={(event) => handleRangeChange({ from, to: event.target.value })}
         />
       </div>
-      <SegmentedControl
-        label="Площадка"
-        options={MARKETPLACES}
-        value={filters.marketplace}
-        onChange={(marketplace) => onChange({ marketplace })}
+      <SegmentGroup
+        aria-label="Площадка"
+        className={styles.segments}
+        items={MARKETPLACES}
+        value={filters.marketplace ?? 'all'}
+        onValueChange={({ value }) =>
+          changeFiltersAction({ marketplace: value === 'all' ? null : value })
+        }
       />
     </div>
   )
-}
+}, 'Filters')

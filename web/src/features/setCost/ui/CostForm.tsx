@@ -1,71 +1,81 @@
 import { useState, type FormEvent } from 'react'
 
-import { formatExactRubles } from '#shared/lib/format.ts'
+import { reatomComponent } from '@reatom/react'
+
+import type { Product } from '#entities/analytics/index.ts'
+import { formatExactRubles, formatFullDay } from '#shared/lib/format.ts'
 import { parseRubles } from '#shared/lib/parseRubles.ts'
-import { Button } from '#shared/ui/Button.tsx'
-import { FormError } from '#shared/ui/FormError.tsx'
-import inputStyles from '#shared/ui/Input.module.css'
+import { Button, FormError, Input } from '#shared/ui/index.ts'
 
-import { useSetCost } from '../api/useSetCost.ts'
-import styles from './CostForm.module.css'
+import { setCostAction } from '../model/setCost.ts'
+import { styles } from './CostForm.styles.ts'
 
-type CostFormProps = {
-  productId: number
-  unitCost: number | null
-  defaultDate: string
-}
+type CostFormProps = { product: Product; defaultDate: string }
 
-export const CostForm = ({ productId, unitCost, defaultDate }: CostFormProps) => {
+export const CostForm = reatomComponent(({ product, defaultDate }: CostFormProps) => {
   const [amount, setAmount] = useState('')
   const [effectiveFrom, setEffectiveFrom] = useState(defaultDate)
-  const [isInvalid, setIsInvalid] = useState(false)
-  const { mutate, error, isPending, isSuccess } = useSetCost(productId)
+  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null)
+  const isSaving = !setCostAction.ready()
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault()
-    const kopecks = parseRubles(amount)
-    setIsInvalid(!kopecks)
-    if (kopecks) mutate({ effectiveFrom, unitCost: kopecks }, { onSuccess: () => setAmount('') })
+    const unitCost = parseRubles(amount)
+    if (!unitCost) {
+      setMessage({ text: 'Введите сумму больше нуля, например 410,50', isError: true })
+      return
+    }
+
+    try {
+      await setCostAction({ productId: product.id, effectiveFrom, unitCost })
+      setAmount('')
+      setMessage({ text: 'Сохранено, прибыль пересчитана.', isError: false })
+    } catch (error) {
+      setMessage({
+        text: error instanceof Error ? error.message : 'Не удалось сохранить',
+        isError: true,
+      })
+    }
   }
 
   return (
-    <section>
-      <h3>Себестоимость</h3>
-      <p className={styles.hint}>
-        {unitCost === null
-          ? 'Не внесена.'
-          : `На конец периода — ${formatExactRubles(unitCost)} за штуку.`}{' '}
-        Новое значение действует с выбранной даты, прошлые дни не меняются.
-      </p>
-      <form className={styles.form} onSubmit={handleSubmit}>
-        <label className={styles.field}>
-          За штуку, ₽
-          <input
-            className={inputStyles.input}
-            inputMode="decimal"
-            required
-            value={amount}
-            aria-invalid={isInvalid}
-            onChange={(event) => setAmount(event.target.value)}
-          />
-        </label>
-        <label className={styles.field}>
-          Действует с
-          <input
-            type="date"
-            className={inputStyles.input}
-            required
-            value={effectiveFrom}
-            onChange={(event) => setEffectiveFrom(event.target.value)}
-          />
-        </label>
-        <Button type="submit" disabled={isPending}>
+    <section className={styles.root}>
+      <h3 className={styles.title}>Себестоимость за штуку</h3>
+      {product.costs.length > 0 ? (
+        <dl className={styles.costs}>
+          {product.costs.map((cost) => (
+            <div key={cost.effectiveFrom} style={{ display: 'contents' }}>
+              <dt className={styles.date}>с {formatFullDay(cost.effectiveFrom)}</dt>
+              <dd>{formatExactRubles(cost.unitCost)}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className={styles.hint}>Не внесена.</p>
+      )}
+      <form className={styles.form} onSubmit={(event) => void handleSubmit(event)}>
+        <Input
+          className={styles.field}
+          label="Новая, ₽"
+          inputMode="decimal"
+          value={amount}
+          validationState={message?.isError || undefined}
+          onChange={(event) => setAmount(event.target.value)}
+        />
+        <Input
+          className={styles.field}
+          type="date"
+          label="Действует с"
+          value={effectiveFrom}
+          onChange={(event) => setEffectiveFrom(event.target.value)}
+        />
+        <Button type="submit" variant="solid" colorPalette="accent" loading={isSaving}>
           Сохранить
         </Button>
       </form>
-      {isInvalid && <FormError message="Введите сумму больше нуля, например 410,50" />}
-      {error && !isInvalid && <FormError message={error.message} />}
-      {isSuccess && !isInvalid && <p role="status">Сохранено, прибыль пересчитана.</p>}
+      <p className={styles.hint}>Действует с выбранной даты до следующего изменения.</p>
+      {message?.isError && <FormError message={message.text} />}
+      {message && !message.isError && <p role="status">{message.text}</p>}
     </section>
   )
-}
+}, 'CostForm')

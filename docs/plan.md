@@ -23,7 +23,11 @@
 | 3 | `feature/analytics-api` | отчёт за период, себестоимость | 2 | `GET /api/analytics` |
 | 4 | `feature/analytics-screen` | экран аналитики | 3 | экран с фильтрами |
 | 5 | `feature/import-and-cost-ui` | импорт и себестоимость на экране | 4 | полный сценарий без API |
-| 6 | `chore/delivery` | Docker, CI, README | 5 | запуск одной командой |
+| 6 | `chore/delivery` | Docker, CI | 5 | запуск одной командой |
+| 7 | `bugfix/review-findings` | дефекты, найденные независимым ревью | 6 | надёжный импорт, честное сравнение |
+| 8 | `feature/design-system` | дизайн-система, Reatom, тёмная тема | 7 | новый экран |
+| 9 | `refactor/clean-architecture` | чистая архитектура и DDD | 7 | ничего |
+| 10 | `docs/readme` | README и итоговая проверка | 8, 9 | инструкция |
 
 ## Карта покрытия
 

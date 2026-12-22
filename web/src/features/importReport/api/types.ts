@@ -8,13 +8,9 @@ export type ImportResult = {
   errors: { line: number; message: string }[]
 }
 
-export type ImportRecord = {
+export type ImportRecord = Omit<ImportResult, 'errors'> & {
   id: number
   importedAtUtc: string
   marketplace: Marketplace
   fileName: string
-  added: number
-  updated: number
-  unchanged: number
-  rejected: number
 }

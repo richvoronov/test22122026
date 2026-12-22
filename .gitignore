@@ -9,3 +9,4 @@ wwwroot/
 .DS_Store
 TestResults/
 .claude/
+web/src/shared/styled-system/
