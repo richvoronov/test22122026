@@ -27,7 +27,11 @@ const createPnl = (pnl: Partial<Pnl>): Pnl => ({
   ...pnl,
 })
 
-const createProduct = (sku: string, pnl: Partial<Pnl>, product: Partial<Product> = {}): Product => ({
+const createProduct = (
+  sku: string,
+  pnl: Partial<Pnl>,
+  product: Partial<Product> = {},
+): Product => ({
   id: 1,
   sku,
   name: 'Плед',
@@ -77,5 +81,29 @@ test('a loss names the two largest expenses', () => {
 
   expect(plain(explainSignal('loss', product))).toBe(
     'Товар теряет 10 ₽. Больше всего забирают: себестоимость — 60 %, логистика — 35 % выручки.',
+  )
+})
+
+test('a loss on one marketplace is explained by the difference from the profitable one', () => {
+  const sold = { soldUnits: 11, returnedUnits: 1 }
+  const product = createProduct(
+    'A',
+    { profit: 50_00 },
+    {
+      marketplaces: [
+        {
+          marketplace: 'wildberries',
+          pnl: createPnl({ ...sold, profit: -20_00, revenue: 9_000_00, logistics: 1_500_00 }),
+        },
+        {
+          marketplace: 'ozon',
+          pnl: createPnl({ ...sold, profit: 70_00, revenue: 12_000_00, logistics: 500_00 }),
+        },
+      ],
+    },
+  )
+
+  expect(plain(explainSignal('marketplaceLoss', product))).toBe(
+    'На Wildberries товар теряет 20 ₽, хотя в целом прибылен. По сравнению с Ozon на каждой штуке выручка меньше на 300 ₽, логистика дороже на 100 ₽.',
   )
 })

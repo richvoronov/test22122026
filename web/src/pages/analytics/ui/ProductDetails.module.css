@@ -1,0 +1,48 @@
+.signals {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.signals p {
+  margin-top: 6px;
+}
+
+.hint {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 8px 0 8px 16px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 400;
+  text-align: right;
+}
+
+.table thead th {
+  color: var(--text-secondary);
+}
+
+.table tbody th {
+  padding-left: 0;
+  text-align: left;
+}
+
+.table .profit > * {
+  font-weight: 600;
+}
+
+.table .negative {
+  color: var(--negative);
+}

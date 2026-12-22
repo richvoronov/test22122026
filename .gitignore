@@ -8,3 +8,4 @@ wwwroot/
 *.db-wal
 .DS_Store
 TestResults/
+.claude/

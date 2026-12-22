@@ -7,7 +7,10 @@ const getDirection = (difference: number): Change['direction'] => {
   return difference > 0 ? 'up' : 'down'
 }
 
-export const getRelativeChange = (current: number | null, previous: number | null): Change | null => {
+export const getRelativeChange = (
+  current: number | null,
+  previous: number | null,
+): Change | null => {
   if (current === null || previous === null || previous <= 0) return null
   const share = Math.round(((current - previous) / previous) * 1000) / 1000
   return { text: formatShare(Math.abs(share)), direction: getDirection(share) }

@@ -1,7 +1,11 @@
 const rubles = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 })
 const compact = new Intl.NumberFormat('ru-RU', { notation: 'compact', maximumFractionDigits: 1 })
 const decimal = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 })
-const dayMonth = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const dayMonth = new Intl.DateTimeFormat('ru-RU', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+})
 
 const NBSP = '\u00a0'
 export const NO_VALUE = '—'
