@@ -1,4 +1,3 @@
-using Expim.Domain.Catalog;
 using Expim.Domain.Sales;
 
 namespace Expim.Domain.Analytics;
@@ -34,7 +33,7 @@ public sealed record ProfitAndLoss
     // What the marketplace should pay out; a person reconciles it with the payout in the seller account
     public long Payout => Revenue - Commission - Logistics - Advertising - Storage - OtherFees;
 
-    public static ProfitAndLoss From(OperationTotals totals, UnitCost? unitCost)
+    public static ProfitAndLoss From(OperationTotals totals, bool isCostKnown)
     {
         var entry = totals.Kind switch
         {
@@ -44,7 +43,7 @@ public sealed record ProfitAndLoss
                 Revenue = totals.Amount,
                 Commission = totals.Commission,
                 Logistics = totals.Logistics,
-                CostOfGoods = totals.Quantity * (unitCost?.Kopecks ?? 0),
+                CostOfGoods = totals.Cost,
             },
             OperationKind.Return => new ProfitAndLoss
             {
@@ -52,7 +51,7 @@ public sealed record ProfitAndLoss
                 Revenue = -totals.Amount,
                 Commission = -totals.Commission,
                 Logistics = totals.Logistics,
-                CostOfGoods = -totals.Quantity * (unitCost?.Kopecks ?? 0),
+                CostOfGoods = totals.Cost,
             },
             OperationKind.Advertising => new ProfitAndLoss { Advertising = totals.Amount },
             OperationKind.Storage => new ProfitAndLoss { Storage = totals.Amount },
@@ -60,10 +59,11 @@ public sealed record ProfitAndLoss
             _ => throw new ArgumentOutOfRangeException(nameof(totals), totals.Kind, "Unknown operation kind"),
         };
 
-        return unitCost is not null
+        return isCostKnown
             ? entry
             : entry with
             {
+                CostOfGoods = 0,
                 IsCostKnown = false,
                 UncostedRevenue = entry.Revenue,
                 UncostedContribution = entry.Payout,
@@ -93,4 +93,7 @@ public sealed record ProfitAndLoss
 
 public sealed record OperationTotals(
     ProductId ProductId, Marketplace Marketplace, DateOnly Date, OperationKind Kind,
-    int Quantity, long Amount, long Commission, long Logistics);
+    int Quantity, long Amount, long Commission, long Logistics, long Cost, int CostedUnits)
+{
+    public int MissingUnits => Kind is OperationKind.Sale or OperationKind.Return ? Quantity - CostedUnits : 0;
+}

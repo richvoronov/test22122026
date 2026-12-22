@@ -2,7 +2,7 @@ namespace Expim.Domain.Analytics;
 
 public enum ProductSignal
 {
-    MissingCost,
+    Shortage,
     Loss,
     MarketplaceLoss,
     LowMargin,
@@ -24,7 +24,7 @@ public static class ProductSignals
         var signals = new List<ProductSignal>();
 
         if (!total.IsCostKnown)
-            signals.Add(ProductSignal.MissingCost);
+            signals.Add(ProductSignal.Shortage);
         else if (total.Profit < 0)
             signals.Add(ProductSignal.Loss);
         else

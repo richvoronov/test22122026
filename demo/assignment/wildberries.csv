@@ -1,0 +1,3 @@
+srid,rr_dt,nm_id,doc_type_name,quantity,retail_amount,commission_rub,delivery_rub
+WB-0001,2026-12-06,200000001,Продажа,1,1500.00,150.00,50.00
+WB-0001,2026-12-06,200000001,Реклама,0,100.00,0.00,0.00

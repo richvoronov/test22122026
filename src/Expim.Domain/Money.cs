@@ -9,6 +9,9 @@ public readonly record struct Money
 
     public long Kopecks { get; }
 
+    public static Result<Money> FromKopecks(long kopecks) =>
+        kopecks is < 0 or > MaxKopecks ? new Failure("сумма должна быть от нуля до миллиарда рублей") : new Money(kopecks);
+
     public static Result<Money> FromRubles(decimal rubles)
     {
         if (rubles is < 0 or > MaxKopecks / 100)

@@ -1,5 +1,6 @@
 using Expim.Application.Analytics;
 using Expim.Application.Catalog;
+using Expim.Application.Inventory;
 using Expim.Application.Sales;
 using Expim.Infrastructure.Demo;
 using Expim.Infrastructure.Reports;
@@ -15,7 +16,10 @@ public static class InfrastructureServices
         .AddDbContext<ExpimDbContext>(options => options.UseSqlite(connectionString))
         .AddScoped<IProductCatalog, ProductCatalog>()
         .AddScoped<IOperationLedger, OperationLedger>()
+        .AddScoped<IReceiptLedger, ReceiptLedger>()
         .AddScoped<ISalesFigures, SalesFigures>()
+        .AddScoped<IStockFigures, StockFigures>()
+        .AddScoped<IOperationJournal, OperationJournal>()
         .AddSingleton<IReportReader, CsvReportReader>()
         .AddScoped<DemoDataSeeder>();
 

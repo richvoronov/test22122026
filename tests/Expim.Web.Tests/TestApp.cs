@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
@@ -33,11 +34,18 @@ public sealed class TestApp : WebApplicationFactory<Program>
         var app = new TestApp();
         await app.QueryAsync(async db =>
         {
-            db.Products.AddRange(NewProduct("KTC-001", "111", 300_00), NewProduct("PET-002", "222", null));
+            db.Products.AddRange(NewProduct("KTC-001", "111"), NewProduct("PET-002", "222"));
             return await db.SaveChangesAsync(Token);
         });
+        await app.ReceiveAsync(1, "2026-01-01", 100_000, 300_00);
         return app;
     }
+
+    public async Task<HttpResponseMessage> PostAsync(string path, object body) =>
+        await CreateClient().PostAsJsonAsync(path, body, Token);
+
+    public async Task ReceiveAsync(int productId, string date, int quantity, long unitCost) =>
+        Assert.Equal(HttpStatusCode.OK, (await PostAsync("/api/receipts", new { productId, date, quantity, unitCost })).StatusCode);
 
     public Task<HttpResponseMessage> ImportAsync(string marketplace, params string[] lines) =>
         ImportAsync(marketplace, Encoding.UTF8.GetBytes(string.Join('\n', lines)));
@@ -65,7 +73,7 @@ public sealed class TestApp : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Expim", $"Data Source={_databasePath}");
-        builder.UseSetting("Demo:Enabled", "false");
+        builder.UseSetting("Demo:Dataset", "");
     }
 
     public override async ValueTask DisposeAsync()
@@ -75,13 +83,11 @@ public sealed class TestApp : WebApplicationFactory<Program>
         File.Delete(_databasePath);
     }
 
-    private static Product NewProduct(string sku, string wildberriesSku, long? cost)
+    private static Product NewProduct(string sku, string wildberriesSku)
     {
         var product = Product.Create(sku, sku, "Дом").Value;
         product.ListOn(Marketplace.Ozon, sku);
         product.ListOn(Marketplace.Wildberries, wildberriesSku);
-        if (cost is { } kopecks)
-            product.SetCost(new DateOnly(2026, 1, 1), UnitCost.FromKopecks(kopecks).Value);
         return product;
     }
 }

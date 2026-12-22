@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using Expim.Application.Analytics;
 using Expim.Domain;
 using Expim.Domain.Analytics;
@@ -8,14 +7,6 @@ namespace Expim.Web.Tests;
 
 public sealed class AnalyticsTests
 {
-    [Fact]
-    public async Task Report_without_operations_is_empty()
-    {
-        await using var app = await TestApp.StartAsync();
-
-        Assert.Equal(HttpStatusCode.NoContent, (await GetAsync(app, "")).StatusCode);
-    }
-
     [Fact]
     public async Task Totals_days_and_products_agree()
     {
@@ -40,35 +31,6 @@ public sealed class AnalyticsTests
 
         Assert.Equal(450_00, report.Totals.Profit);
         Assert.Equal(Marketplace.Ozon, Assert.Single(report.Marketplaces).Marketplace);
-    }
-
-    [Fact]
-    public async Task Product_without_a_cost_has_unknown_profit_until_it_is_set()
-    {
-        await using var app = await TestApp.StartAsync();
-        await app.ImportAsync("ozon", TestApp.OzonHeader, "OZ-1;01.12.2026;PET-002;Доставка покупателю;1;790,00;134,30;62,00");
-
-        var product = Assert.Single((await ReportAsync(app, "")).Products);
-        Assert.Null(product.Pnl.Profit);
-        Assert.Equal([ProductSignal.MissingCost], product.Signals);
-
-        Assert.Equal(HttpStatusCode.NoContent, (await SetCostAsync(app, product.Id, "2026-12-01", 250_00)).StatusCode);
-
-        product = Assert.Single((await ReportAsync(app, "")).Products);
-        Assert.Equal(343_70, product.Pnl.Profit);
-        Assert.Empty(product.Signals);
-    }
-
-    [Fact]
-    public async Task New_cost_does_not_change_earlier_profit()
-    {
-        await using var app = await StartWithSalesAsync();
-        var before = await ReportAsync(app, "?from=2026-12-01&to=2026-12-01");
-
-        await SetCostAsync(app, before.Products[0].Id, "2026-12-02", 500_00);
-
-        Assert.Equal(before.Totals.Profit, (await ReportAsync(app, "?from=2026-12-01&to=2026-12-01")).Totals.Profit);
-        Assert.Equal(150_00, (await ReportAsync(app, "?from=2026-12-02&to=2026-12-02")).Totals.Profit);
     }
 
     [Fact]
@@ -108,16 +70,6 @@ public sealed class AnalyticsTests
         static string Wildberries(int day) => $"WB-{day},2026-12-0{day},111,Продажа,1,900.00,180.00,70.00";
     }
 
-    [Fact]
-    public async Task Cost_without_a_date_is_a_bad_request()
-    {
-        await using var app = await TestApp.StartAsync();
-
-        var response = await app.CreateClient().PutAsJsonAsync("/api/products/1/cost", new { unitCost = 100 }, TestApp.Token);
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-    }
-
     [Theory]
     [InlineData("?from=2026-12-03&to=2026-12-01")]
     [InlineData("?from=2020-01-01&to=2026-12-01")]
@@ -130,25 +82,6 @@ public sealed class AnalyticsTests
         await using var app = await StartWithSalesAsync();
 
         Assert.Equal(HttpStatusCode.BadRequest, (await GetAsync(app, query)).StatusCode);
-    }
-
-    [Theory]
-    [InlineData("2062-12-01")]
-    [InlineData("0206-12-01")]
-    public async Task Cost_date_with_a_mistyped_year_is_a_bad_request(string date)
-    {
-        await using var app = await TestApp.StartAsync();
-
-        Assert.Equal(HttpStatusCode.BadRequest, (await SetCostAsync(app, 1, date, 100)).StatusCode);
-    }
-
-    [Fact]
-    public async Task Cost_of_an_unknown_product_is_not_found()
-    {
-        await using var app = await TestApp.StartAsync();
-
-        Assert.Equal(HttpStatusCode.NotFound, (await SetCostAsync(app, 999, "2026-12-01", 100)).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await SetCostAsync(app, 1, "2026-12-01", 0)).StatusCode);
     }
 
     private static async Task<TestApp> StartWithSalesAsync()
@@ -164,7 +97,4 @@ public sealed class AnalyticsTests
 
     private static async Task<AnalyticsReport> ReportAsync(TestApp app, string query) =>
         await TestApp.ReadAsync<AnalyticsReport>(await GetAsync(app, query));
-
-    private static Task<HttpResponseMessage> SetCostAsync(TestApp app, int productId, string from, long kopecks) =>
-        app.CreateClient().PutAsJsonAsync($"/api/products/{productId}/cost", new { effectiveFrom = from, unitCost = kopecks }, TestApp.Token);
 }

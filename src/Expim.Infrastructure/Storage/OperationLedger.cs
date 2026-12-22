@@ -30,8 +30,19 @@ internal sealed class OperationLedger(ExpimDbContext db) : IOperationLedger
     {
         db.Operations.AddRange(added);
         db.Imports.Add(import);
-        return await db.TrySaveChangesAsync(cancellationToken);
+        return await db.TrySaveWithCostsAsync(cancellationToken);
     }
+
+    public async Task AddAsync(IReadOnlyCollection<MarketplaceOperation> operations, CancellationToken cancellationToken)
+    {
+        db.Operations.AddRange(operations);
+        if (!await db.TrySaveWithCostsAsync(cancellationToken))
+            throw new InvalidOperationException("The number of a manual sale is random and must not repeat");
+    }
+
+    public Task<int> ReadCostedUnitsAsync(long operationId, CancellationToken cancellationToken) =>
+        db.CostAllocations.Where(allocation => allocation.OperationId == operationId)
+            .SumAsync(allocation => allocation.Quantity, cancellationToken);
 
     public async Task<IReadOnlyList<ImportRecord>> ReadRecentImportsAsync(int count, CancellationToken cancellationToken) =>
         await db.Imports.AsNoTracking().OrderByDescending(item => item.Id).Take(count).ToListAsync(cancellationToken);

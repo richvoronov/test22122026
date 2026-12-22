@@ -1,0 +1,25 @@
+[
+  {
+    "sku": "A",
+    "name": "Товар А",
+    "category": "Товары",
+    "listings": [
+      { "marketplace": "ozon", "externalSku": "OZ-A" },
+      { "marketplace": "wildberries", "externalSku": "200000001" }
+    ],
+    "receipts": [
+      { "date": "2026-12-01", "quantity": 1, "unitCostKopecks": 80000 },
+      { "date": "2026-12-03", "quantity": 3, "unitCostKopecks": 100000 }
+    ]
+  },
+  {
+    "sku": "B",
+    "name": "Товар Б",
+    "category": "Товары",
+    "listings": [
+      { "marketplace": "ozon", "externalSku": "OZ-B" },
+      { "marketplace": "wildberries", "externalSku": "200000002" }
+    ],
+    "receipts": [{ "date": "2026-12-04", "quantity": 5, "unitCostKopecks": 60000 }]
+  }
+]

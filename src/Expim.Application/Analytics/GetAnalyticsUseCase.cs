@@ -5,7 +5,7 @@ using Expim.Domain.Catalog;
 
 namespace Expim.Application.Analytics;
 
-public sealed class GetAnalyticsUseCase(ISalesFigures figures, IProductCatalog catalog)
+public sealed class GetAnalyticsUseCase(ISalesFigures figures, IStockFigures stock, IProductCatalog catalog)
 {
     public const int DefaultDays = 30;
 
@@ -20,17 +20,19 @@ public sealed class GetAnalyticsUseCase(ISalesFigures figures, IProductCatalog c
             return (AnalyticsReport?)null;
 
         var periodTo = to ?? coverage.To;
-        var periodFrom = from ?? DateOnly.FromDayNumber(Math.Max(0, periodTo.DayNumber - days + 1));
+        var requestedFrom = DateOnly.FromDayNumber(Math.Max(0, periodTo.DayNumber - days + 1));
+        var periodFrom = from ?? (requestedFrom < coverage.From && coverage.From <= periodTo ? coverage.From : requestedFrom);
         var created = Period.Create(periodFrom, periodTo);
         if (created.Failed)
             return created.Failure;
 
         var period = created.Value;
         var products = await catalog.ReadAllAsync(cancellationToken);
-        var entries = await LoadAsync(period, marketplace, products, cancellationToken);
+        var entries = await LoadAsync(period, marketplace, cancellationToken);
         var previousTotals = coverage.ComparableWith(period) is { } previous
-            ? PnlDto.ForTotal(Sum(await LoadAsync(previous, marketplace, products, cancellationToken)))
+            ? PnlDto.ForTotal(Sum(await LoadAsync(previous, marketplace, cancellationToken)))
             : null;
+        var balances = (await stock.ReadBalancesAsync(period.To, cancellationToken)).ToLookup(batch => batch.ProductId);
 
         var byDay = entries.ToLookup(entry => entry.Date);
         return new AnalyticsReport(
@@ -42,34 +44,44 @@ public sealed class GetAnalyticsUseCase(ISalesFigures figures, IProductCatalog c
                 var pnl = Sum(byDay[day]);
                 return new DayDto(day, pnl.Revenue, pnl.Profit);
             })],
-            BuildProducts(entries, products, period.To));
+            BuildProducts(entries, products, balances),
+            StockOf(balances.SelectMany(batches => batches)));
     }
 
-    private async Task<List<Entry>> LoadAsync(
-        Period period, Marketplace? marketplace, IReadOnlyDictionary<ProductId, Product> products,
-        CancellationToken cancellationToken)
+    // One sale without a batch makes the profit of its product unknown, so the whole product leaves the total
+    private async Task<List<Entry>> LoadAsync(Period period, Marketplace? marketplace, CancellationToken cancellationToken)
     {
         var totals = await figures.ReadTotalsAsync(period, marketplace, cancellationToken);
+        var uncosted = totals.Where(item => item.MissingUnits > 0).Select(item => item.ProductId).ToHashSet();
         return [.. totals.Select(item => new Entry(
-            item.ProductId, item.Marketplace, item.Date,
-            ProfitAndLoss.From(item, products[item.ProductId].UnitCostAt(item.Date))))];
+            item.ProductId, item.Marketplace, item.Date, item.MissingUnits,
+            ProfitAndLoss.From(item, !uncosted.Contains(item.ProductId))))];
     }
 
     private static IReadOnlyList<ProductDto> BuildProducts(
-        List<Entry> entries, IReadOnlyDictionary<ProductId, Product> products, DateOnly costDate) =>
-        [.. entries.GroupBy(entry => entry.ProductId).Select(group =>
-        {
-            var product = products[group.Key];
-            var total = Sum(group);
-            var byMarketplace = ByMarketplace(group);
-            return new ProductDto(
-                product.Id.Value, product.Sku, product.Name, product.Category,
-                product.UnitCostAt(costDate)?.Kopecks,
-                [.. product.Costs.OrderByDescending(cost => cost.EffectiveFrom).Select(cost => new CostDto(cost.EffectiveFrom, cost.UnitCost.Kopecks))],
-                PnlDto.ForProduct(total),
-                [.. byMarketplace.Select(item => new MarketplacePnlDto(item.Marketplace, PnlDto.ForProduct(item.Pnl)))],
-                ProductSignals.Detect(total, [.. byMarketplace.Select(item => item.Pnl)]));
-        }).OrderByDescending(product => product.Pnl.Revenue)];
+        List<Entry> entries, IReadOnlyDictionary<ProductId, Product> products, ILookup<ProductId, BatchBalance> balances)
+    {
+        var byProduct = entries.ToLookup(entry => entry.ProductId);
+        return [.. byProduct.Select(group => group.Key)
+            .Union(balances.Where(batches => batches.Any(batch => batch.Remaining > 0)).Select(batches => batches.Key))
+            .Select(productId =>
+            {
+                var product = products[productId];
+                var total = Sum(byProduct[productId]);
+                var byMarketplace = ByMarketplace(byProduct[productId]);
+                return new ProductDto(
+                    product.Id.Value, product.Sku, product.Name, product.Category,
+                    StockOf(balances[productId]), byProduct[productId].Sum(entry => entry.MissingUnits),
+                    PnlDto.ForProduct(total),
+                    [.. byMarketplace.Select(item => new MarketplacePnlDto(item.Marketplace, PnlDto.ForProduct(item.Pnl)))],
+                    ProductSignals.Detect(total, [.. byMarketplace.Select(item => item.Pnl)]));
+            })
+            .OrderByDescending(product => product.Pnl.Revenue)];
+    }
+
+    private static StockDto StockOf(IEnumerable<BatchBalance> batches) => batches.Aggregate(
+        new StockDto(0, 0),
+        (total, batch) => new StockDto(total.Units + batch.Remaining, total.Value + batch.Remaining * batch.UnitCost));
 
     private static List<(Marketplace Marketplace, ProfitAndLoss Pnl)> ByMarketplace(IEnumerable<Entry> entries) =>
         [.. entries.GroupBy(entry => entry.Marketplace).OrderBy(group => group.Key).Select(group => (group.Key, Sum(group)))];
@@ -77,5 +89,5 @@ public sealed class GetAnalyticsUseCase(ISalesFigures figures, IProductCatalog c
     private static ProfitAndLoss Sum(IEnumerable<Entry> entries) =>
         entries.Aggregate(ProfitAndLoss.Empty, (total, entry) => total + entry.Pnl);
 
-    private sealed record Entry(ProductId ProductId, Marketplace Marketplace, DateOnly Date, ProfitAndLoss Pnl);
+    private sealed record Entry(ProductId ProductId, Marketplace Marketplace, DateOnly Date, int MissingUnits, ProfitAndLoss Pnl);
 }

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Expim.Application.Analytics;
 using Expim.Application.Catalog;
+using Expim.Application.Inventory;
 using Expim.Application.Sales;
 using Expim.Infrastructure;
 using Expim.Web.Api;
@@ -13,7 +14,11 @@ builder.Services.AddInfrastructure(builder.Configuration.GetConnectionString("Ex
 builder.Services.AddScoped<GetAnalyticsUseCase>();
 builder.Services.AddScoped<GetImportsUseCase>();
 builder.Services.AddScoped<ImportReportUseCase>();
-builder.Services.AddScoped<SetProductCostUseCase>();
+builder.Services.AddScoped<GetProductsUseCase>();
+builder.Services.AddScoped<GetJournalUseCase>();
+builder.Services.AddScoped<AddReceiptUseCase>();
+builder.Services.AddScoped<AddSaleUseCase>();
+builder.Services.AddResponseCompression();
 builder.Services.AddProblemDetails();
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 builder.Services.ConfigureHttpJsonOptions(options =>
@@ -25,21 +30,23 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 var app = builder.Build();
 
+app.UseResponseCompression();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
+var demoDataset = app.Configuration["Demo:Dataset"] is { Length: > 0 } dataset ? dataset : null;
+
 var api = app.MapGroup("/api");
 api.MapAnalytics();
-api.MapProducts();
+api.MapOperations();
 api.MapImports();
-api.MapGet("/about", (IConfiguration configuration) => new { isDemo = configuration.GetValue("Demo:Enabled", true) });
+api.MapGet("/about", () => new { demoDataset });
 api.MapFallback(() => Results.Problem("Такого адреса нет", statusCode: StatusCodes.Status404NotFound));
 app.MapFallbackToFile("index.html");
 
-var demoDirectory = app.Configuration.GetValue("Demo:Enabled", true) ? Path.Combine(AppContext.BaseDirectory, "demo") : null;
-await app.Services.PrepareDatabaseAsync(demoDirectory);
+await app.Services.PrepareDatabaseAsync(demoDataset is null ? null : Path.Combine(AppContext.BaseDirectory, "demo", demoDataset));
 
 await app.RunAsync();
 
