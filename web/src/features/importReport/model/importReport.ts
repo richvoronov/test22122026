@@ -9,7 +9,8 @@ import {
   wrap,
 } from '@reatom/core'
 
-import { reportResource, type Marketplace } from '#entities/analytics/index.ts'
+import type { Marketplace } from '#entities/analytics/index.ts'
+import { refreshReportAction } from '#entities/journal/index.ts'
 import { request } from '#shared/api/request.ts'
 
 import type { ImportRecord, ImportResult } from '../api/types.ts'
@@ -55,5 +56,5 @@ export const importReportAction = action(async (file: File) => {
     return
   }
 
-  await wrap(Promise.allSettled([reportResource.retry(), recentImportsResource.retry()]))
+  await wrap(Promise.allSettled([refreshReportAction(), recentImportsResource.retry()]))
 }, 'importReport.import').extend(withAsync())

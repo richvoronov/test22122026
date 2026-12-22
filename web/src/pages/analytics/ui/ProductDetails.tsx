@@ -4,13 +4,12 @@ import {
   explainSignal,
   getPerUnit,
   MARKETPLACE_NAME,
-  reportResource,
   SignalBadge,
   type Pnl,
   type Product,
 } from '#entities/analytics/index.ts'
-import { CostForm } from '#features/setCost/index.ts'
-import { formatRubles, formatShare } from '#shared/lib/format.ts'
+import { journalResource, type Receipt } from '#entities/journal/index.ts'
+import { formatDay, formatRubles, formatShare } from '#shared/lib/format.ts'
 import { SidePanel } from '#shared/ui/index.ts'
 
 import { openProductComputed, openProductIdAtom } from '../model/products.ts'
@@ -31,7 +30,7 @@ const ROWS: Row[] = [
   { name: 'Реклама', format: (pnl) => formatPerUnit(-pnl.advertising, pnl) },
   { name: 'Хранение', format: (pnl) => formatPerUnit(-pnl.storage, pnl) },
   { name: 'Прочие удержания', format: (pnl) => formatPerUnit(-pnl.otherFees, pnl) },
-  { name: 'Прибыль до налогов', format: (pnl) => formatPerUnit(pnl.profit, pnl), isProfit: true },
+  { name: 'Прибыль', format: (pnl) => formatPerUnit(pnl.profit, pnl), isProfit: true },
   { name: 'Маржа', format: (pnl) => formatShare(pnl.margin) },
   { name: 'Продано, шт.', format: (pnl) => String(pnl.soldUnits) },
   { name: 'Возвращено, шт.', format: (pnl) => String(pnl.returnedUnits) },
@@ -71,18 +70,49 @@ const UnitEconomics = ({ marketplaces }: Pick<Product, 'marketplaces'>) => (
   </section>
 )
 
+const ProductBatches = ({ receipts }: { receipts: Receipt[] }) => (
+  <section>
+    <h3 className={styles.title}>Поступления и остаток</h3>
+    <p className={styles.hint}>Первыми продаются штуки из самого раннего поступления.</p>
+    {receipts.length === 0 && <p>Поступлений нет.</p>}
+    {receipts.length > 0 && (
+      <table className={styles.table}>
+        <thead>
+          <tr>
+            <th scope="col">Дата</th>
+            <th scope="col">Поступило</th>
+            <th scope="col">Цена</th>
+            <th scope="col">Осталось</th>
+          </tr>
+        </thead>
+        <tbody>
+          {receipts.toReversed().map(({ id, date, quantity, unitCost, remaining }) => (
+            <tr key={id}>
+              <th scope="row">{formatDay(date)}</th>
+              <td>{quantity} шт.</td>
+              <td>{formatRubles(unitCost)}</td>
+              <td>{remaining} шт.</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )}
+  </section>
+)
+
 export const ProductDetails = reatomComponent(() => {
   const product = openProductComputed()
-  const report = reportResource.data()
+  const receipts =
+    journalResource.data()?.receipts.filter(({ productId }) => productId === product?.id) ?? []
 
   return (
     <SidePanel
       isOpen={product !== undefined}
       title={product?.name ?? ''}
-      subtitle={product && `${product.sku} · ${product.category}`}
+      subtitle={product && `артикул ${product.sku}`}
       onClose={() => openProductIdAtom.set(null)}
     >
-      {product && report && (
+      {product && (
         <>
           {product.signals.length > 0 && (
             <ul className={styles.signals}>
@@ -94,12 +124,8 @@ export const ProductDetails = reatomComponent(() => {
               ))}
             </ul>
           )}
-          <UnitEconomics marketplaces={product.marketplaces} />
-          <CostForm
-            key={product.id}
-            product={product}
-            defaultDate={product.pnl.isCostKnown ? report.to : report.dataFrom}
-          />
+          {product.marketplaces.length > 0 && <UnitEconomics marketplaces={product.marketplaces} />}
+          <ProductBatches receipts={receipts} />
         </>
       )}
     </SidePanel>

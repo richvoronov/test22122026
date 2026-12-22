@@ -40,6 +40,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker compose up --build --detach
       - name: Экран и отчёт отвечают
-        run: curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/api/analytics --output /dev/null && curl --fail --silent http://localhost:8080/ | grep 'Прибыльность товаров'
+        run: curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors http://localhost:8080/api/analytics --output /dev/null && curl --fail --silent http://localhost:8080/ | grep 'Прибыль и остатки'
       - name: Прибыль совпадает с независимым расчётом
         run: python3 scripts/verify-report.py http://localhost:8080

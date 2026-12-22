@@ -18,6 +18,7 @@ export const styles = {
     justifyContent: 'space-between',
     gap: '3',
   }),
+  actions: css({ display: 'flex', flexWrap: 'wrap', gap: '2' }),
   title: css({
     fontSizePx: 30,
     fontWeight: '500',

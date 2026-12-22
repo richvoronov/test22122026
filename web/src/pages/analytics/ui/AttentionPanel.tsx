@@ -28,7 +28,7 @@ export const AttentionPanel = ({ products }: { products: Product[] }) => {
         </p>
       )}
       {productsWithSignals.length === 0 && (
-        <p className={styles.empty}>Все товары прибыльны, себестоимость внесена.</p>
+        <p className={styles.empty}>Все товары прибыльны, поступлений хватает на все продажи.</p>
       )}
       <ul className={styles.list}>
         {productsWithSignals.map((product) => (

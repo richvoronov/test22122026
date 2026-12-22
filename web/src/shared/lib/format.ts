@@ -22,7 +22,10 @@ export const formatRubles = (kopecks: number | null): string =>
     ? NO_VALUE
     : withMinus(`${rubles.format(withoutNegativeZero(Math.round(kopecks / 100)))}${NBSP}₽`)
 
-export const formatExactRubles = (kopecks: number): string => exactRubles.format(kopecks / 100)
+export const formatExactRubles = (kopecks: number): string =>
+  withMinus(exactRubles.format(kopecks / 100).replace(/,00(?=\s)/, ''))
+
+export const formatUnits = (units: number): string => `${rubles.format(units)}${NBSP}шт.`
 
 export const formatCompactRubles = (kopecks: number): string =>
   withMinus(compact.format(kopecks / 100))
@@ -35,7 +38,8 @@ export const formatShare = (share: number | null): string =>
 export const formatPreciseShare = (share: number | null): string =>
   share === null ? NO_VALUE : withMinus(`${preciseDecimal.format(share * 100)}${NBSP}%`)
 
-export const formatDay = (isoDate: string): string => dayMonth.format(new Date(isoDate))
+export const formatDay = (isoDate: string): string =>
+  dayMonth.format(new Date(isoDate)).replace(' ', NBSP)
 
 export const formatFullDay = (isoDate: string): string => fullDay.format(new Date(isoDate))
 

@@ -6,7 +6,7 @@ export const MARKETPLACE_NAME: Record<Marketplace, string> = {
 }
 
 export const SIGNAL_NAME: Record<ProductSignal, string> = {
-  missingCost: 'Нет себестоимости',
+  shortage: 'Не хватает поступлений',
   loss: 'Убыток',
   marketplaceLoss: 'Убыток на площадке',
   lowMargin: 'Низкая маржа',

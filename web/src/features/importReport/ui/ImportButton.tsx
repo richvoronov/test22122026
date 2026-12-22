@@ -6,8 +6,7 @@ import { openImportAction } from '../model/importReport.ts'
 
 export const ImportButton = () => (
   <Button
-    variant="solid"
-    colorPalette="accent"
+    variant="outline"
     startIcon={<UploadIcon size="1rem" />}
     onClick={() => openImportAction()}
   >
