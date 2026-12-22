@@ -9,5 +9,5 @@ public interface ISalesFigures
     Task<DataCoverage?> ReadCoverageAsync(Marketplace? marketplace, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<OperationTotals>> ReadTotalsAsync(
-        Period period, Marketplace? marketplace, CancellationToken cancellationToken);
+        Period period, CancellationToken cancellationToken);
 }

@@ -3,8 +3,13 @@ import { useState } from 'react'
 import { reatomComponent } from '@reatom/react'
 import { ArrowDownIcon, ArrowUpIcon, SearchIcon } from 'lucide-react'
 
-import { reportResource, SignalBadge, type Pnl, type SortKey } from '#entities/analytics/index.ts'
-import { formatRubles, formatShare } from '#shared/lib/format.ts'
+import {
+  reportResource,
+  SignalBadge,
+  type Product,
+  type SortKey,
+} from '#entities/analytics/index.ts'
+import { formatRubles, formatShare, formatUnits } from '#shared/lib/format.ts'
 import { PAGE_SECTION } from '#shared/model/pageSection.ts'
 import { Input, Panel, SegmentGroup, Table } from '#shared/ui/index.ts'
 import { cx } from '#styled-system/css'
@@ -19,13 +24,16 @@ import {
 } from '../model/products.ts'
 import { styles } from './ProductsPanel.styles.ts'
 
-const COLUMNS: { key: SortKey; name: string; format: (pnl: Pnl) => string }[] = [
-  { key: 'revenue', name: 'Выручка', format: (pnl) => formatRubles(pnl.revenue) },
-  { key: 'profit', name: 'Прибыль', format: (pnl) => formatRubles(pnl.profit) },
-  { key: 'margin', name: 'Маржа', format: (pnl) => formatShare(pnl.margin) },
-  { key: 'returnRate', name: 'Возвраты', format: (pnl) => formatShare(pnl.returnRate) },
-  { key: 'advertisingShare', name: 'Реклама', format: (pnl) => formatShare(pnl.advertisingShare) },
+const COLUMNS: { key: SortKey; name: string; format: (product: Product) => string }[] = [
+  { key: 'revenue', name: 'Выручка', format: ({ pnl }) => formatRubles(pnl.revenue) },
+  { key: 'expenses', name: 'Расходы', format: ({ pnl }) => formatRubles(pnl.revenue - pnl.payout) },
+  { key: 'profit', name: 'Прибыль', format: ({ pnl }) => formatRubles(pnl.profit) },
+  { key: 'margin', name: 'Маржа', format: ({ pnl }) => formatShare(pnl.margin) },
+  { key: 'stock', name: 'Остаток', format: ({ stock }) => formatRubles(stock.value) },
 ]
+
+const isNegative = (key: SortKey, { pnl }: Product) =>
+  (key === 'profit' || key === 'margin') && (pnl[key] ?? 0) < 0
 
 const VIEWS = [
   { value: 'all' as const, label: 'Все' },
@@ -105,29 +113,36 @@ export const ProductsPanel = reatomComponent(() => {
             </Table.Row>
           </Table.Head>
           <Table.Body>
-            {products.map(({ id, name, sku, category, signals, pnl }) => (
-              <Table.Row key={id} className={styles.row} onClick={() => openProductIdAtom.set(id)}>
-                <Table.Cell className={styles.product}>
-                  <button type="button" className={styles.name}>
-                    {name}
-                  </button>
-                  <span className={styles.meta}>
-                    {sku} · {category}
-                    {signals.map((signal) => (
-                      <SignalBadge key={signal} signal={signal} />
-                    ))}
-                  </span>
-                </Table.Cell>
-                {COLUMNS.map(({ key, format }) => (
-                  <Table.Cell
-                    key={key}
-                    className={cx(styles.number, (pnl[key] ?? 0) < 0 && styles.negative)}
-                  >
-                    {format(pnl)}
+            {products.map((product) => {
+              const { id, name, sku, signals, stock } = product
+              return (
+                <Table.Row
+                  key={id}
+                  className={styles.row}
+                  onClick={() => openProductIdAtom.set(id)}
+                >
+                  <Table.Cell className={styles.product}>
+                    <button type="button" className={styles.name}>
+                      {name}
+                    </button>
+                    <span className={styles.meta}>
+                      {sku} · в остатке {formatUnits(stock.units)}
+                      {signals.map((signal) => (
+                        <SignalBadge key={signal} signal={signal} />
+                      ))}
+                    </span>
                   </Table.Cell>
-                ))}
-              </Table.Row>
-            ))}
+                  {COLUMNS.map(({ key, format }) => (
+                    <Table.Cell
+                      key={key}
+                      className={cx(styles.number, isNegative(key, product) && styles.negative)}
+                    >
+                      {format(product)}
+                    </Table.Cell>
+                  ))}
+                </Table.Row>
+              )
+            })}
           </Table.Body>
         </Table.Root>
         {products.length === 0 && <p className={styles.empty}>Таких товаров нет.</p>}

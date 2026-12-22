@@ -1,25 +1,29 @@
 import type { ReactNode } from 'react'
 
-import { PercentIcon, ShoppingBagIcon, Undo2Icon, WalletIcon } from 'lucide-react'
+import { BoxesIcon, ReceiptIcon, ShoppingBagIcon, TagIcon, WalletIcon } from 'lucide-react'
 
 import {
-  getPointsChange,
   getRelativeChange,
   type AnalyticsReport,
   type Change,
+  type Pnl,
 } from '#entities/analytics/index.ts'
-import { formatRubles, formatShare } from '#shared/lib/format.ts'
+import type { Metric } from '#entities/journal/index.ts'
+import { formatRubles, formatShare, formatUnits } from '#shared/lib/format.ts'
 import { PAGE_SECTION } from '#shared/model/pageSection.ts'
 import { Panel } from '#shared/ui/index.ts'
 
+import { openMetricAtom } from '../model/metric.ts'
 import { change as changeStyle, icon as iconStyle, styles } from './Totals.styles.ts'
 
 type TotalProps = {
+  metric: Metric
   label: string
   value: string
+  detail: string
   icon: ReactNode
   iconTone: 'accent' | 'positive' | 'neutral' | 'warning'
-  change: Change | null
+  change?: Change | null
   isGrowthGood?: boolean
 }
 
@@ -28,69 +32,104 @@ const getChangeText = ({ text, direction }: Change): string => {
   return direction === 'up' ? `больше на ${text}` : `меньше на ${text}`
 }
 
-const Total = ({ label, value, icon, iconTone, change, isGrowthGood = true }: TotalProps) => {
-  const isBetter = change?.direction === (isGrowthGood ? 'up' : 'down')
-  const tone = isBetter ? 'better' : 'worse'
-  return (
-    <div className={styles.total}>
+const getChangeTone = ({ direction }: Change, isGrowthGood: boolean) => {
+  if (direction === 'same') return 'same'
+  return direction === (isGrowthGood ? 'up' : 'down') ? 'better' : 'worse'
+}
+
+const Total = ({
+  metric,
+  label,
+  value,
+  detail,
+  icon,
+  iconTone,
+  change,
+  isGrowthGood = true,
+}: TotalProps) => (
+  <button
+    type="button"
+    className={styles.total}
+    title="Показать операции"
+    onClick={() => openMetricAtom.set(metric)}
+  >
+    <span className={styles.label}>
       <span className={iconStyle({ tone: iconTone })} aria-hidden="true">
         {icon}
       </span>
-      <div>
-        <dt className={styles.label}>{label}</dt>
-        <dd>
-          <span className={styles.value}>{value}</span>
-          {change && (
-            <span className={changeStyle({ tone: change.direction === 'same' ? 'same' : tone })}>
-              {getChangeText(change)}
-            </span>
-          )}
-        </dd>
-      </div>
-    </div>
-  )
-}
+      {label}
+    </span>
+    <span className={styles.value}>{value}</span>
+    <span className={styles.detail}>{detail}</span>
+    {change && (
+      <span className={changeStyle({ tone: getChangeTone(change, isGrowthGood) })}>
+        {getChangeText(change)}
+      </span>
+    )}
+  </button>
+)
 
-export const Totals = ({ report: { totals, previousTotals } }: { report: AnalyticsReport }) => (
-  <Panel id={PAGE_SECTION.Totals} title="Итоги периода">
-    <dl className={styles.totals}>
+const getExpenses = (pnl: Pnl) => pnl.revenue - pnl.payout
+const getShareText = (amount: number, { revenue }: Pnl) =>
+  revenue > 0 ? `${formatShare(amount / revenue)} выручки` : 'выручки нет'
+
+export const Totals = ({
+  report: { totals, previousTotals: previous, stock },
+}: {
+  report: AnalyticsReport
+}) => (
+  <Panel id={PAGE_SECTION.Totals} title="Главное за период">
+    <div className={styles.totals}>
       <Total
-        label="Прибыль до налогов"
+        metric="profit"
+        label="Прибыль"
         value={formatRubles(totals.profit)}
-        icon={<WalletIcon size="1.25rem" />}
+        detail={`маржа ${formatShare(totals.margin)}`}
+        icon={<WalletIcon size="1.125rem" />}
         iconTone="accent"
-        change={getRelativeChange(totals.profit, previousTotals?.profit ?? null)}
+        change={previous && getRelativeChange(totals.profit, previous.profit)}
       />
       <Total
-        label="Маржа"
-        value={formatShare(totals.margin)}
-        icon={<PercentIcon size="1.25rem" />}
-        iconTone="positive"
-        change={getPointsChange(totals.margin, previousTotals?.margin ?? null)}
-      />
-      <Total
+        metric="revenue"
         label="Выручка"
         value={formatRubles(totals.revenue)}
-        icon={<ShoppingBagIcon size="1.25rem" />}
+        detail={`продано ${formatUnits(totals.soldUnits)}`}
+        icon={<ShoppingBagIcon size="1.125rem" />}
         iconTone="neutral"
-        change={getRelativeChange(totals.revenue, previousTotals?.revenue ?? null)}
+        change={previous && getRelativeChange(totals.revenue, previous.revenue)}
       />
       <Total
-        label="Возвраты"
-        value={formatShare(totals.returnRate)}
-        icon={<Undo2Icon size="1.25rem" />}
+        metric="expenses"
+        label="Расходы"
+        value={formatRubles(getExpenses(totals))}
+        detail={getShareText(getExpenses(totals), totals)}
+        icon={<ReceiptIcon size="1.125rem" />}
         iconTone="warning"
-        change={getPointsChange(totals.returnRate, previousTotals?.returnRate ?? null)}
+        change={previous && getRelativeChange(getExpenses(totals), getExpenses(previous))}
         isGrowthGood={false}
       />
-    </dl>
+      <Total
+        metric="cost"
+        label="Себестоимость"
+        value={formatRubles(totals.costOfGoods)}
+        detail={getShareText(totals.costOfGoods, totals)}
+        icon={<TagIcon size="1.125rem" />}
+        iconTone="neutral"
+      />
+      <Total
+        metric="stock"
+        label="В остатках"
+        value={formatRubles(stock.value)}
+        detail={`${formatUnits(stock.units)} на складе`}
+        icon={<BoxesIcon size="1.125rem" />}
+        iconTone="positive"
+      />
+    </div>
     <p className={styles.note}>
-      Общие расходы компании — зарплаты, аренда, упаковка — в прибыль тоже не входят.{' '}
-      {previousTotals
-        ? 'Сравнение — с таким же периодом прямо перед этим.'
-        : 'Сравнения нет: данные есть не за все дни этого и прошлого периода.'}
+      Прибыль = выручка − расходы − себестоимость. Нажмите на показатель, чтобы увидеть операции.
+      {previous && ' Сравнение — с таким же периодом прямо перед этим.'}
       {!totals.isCostKnown &&
-        ` В прибыль не вошли товары без себестоимости: их выручка — ${formatRubles(totals.uncostedRevenue)}, расходы площадок — ${formatRubles(totals.uncostedRevenue - totals.uncostedContribution)}.`}
+        ` В прибыль не вошли товары, где не хватает поступлений или продаж для возврата: их выручка — ${formatRubles(totals.uncostedRevenue)}, расходы — ${formatRubles(totals.uncostedRevenue - totals.uncostedContribution)}.`}
     </p>
   </Panel>
 )

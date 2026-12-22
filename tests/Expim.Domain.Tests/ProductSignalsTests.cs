@@ -1,5 +1,4 @@
 using Expim.Domain.Analytics;
-using Expim.Domain.Catalog;
 using Expim.Domain.Sales;
 
 namespace Expim.Domain.Tests;
@@ -20,7 +19,7 @@ public sealed class ProductSignalsTests
     public void Loss_replaces_low_margin() => Assert.Equal([ProductSignal.Loss], Detect(Sale(cost: 1000_01)));
 
     [Fact]
-    public void Missing_cost_hides_profit_signals() => Assert.Equal([ProductSignal.MissingCost], Detect(Sale(cost: null)));
+    public void Shortage_hides_profit_signals() => Assert.Equal([ProductSignal.Shortage], Detect(Sale(cost: null)));
 
     [Fact]
     public void Profitable_product_shows_a_loss_on_one_marketplace()
@@ -58,6 +57,9 @@ public sealed class ProductSignalsTests
 
     private static ProfitAndLoss Entry(OperationKind kind, int quantity, long amount, long? cost) =>
         ProfitAndLoss.From(
-            new OperationTotals(new ProductId(1), Marketplace.Ozon, new DateOnly(2026, 12, 1), kind, quantity, amount, 0, 0),
-            cost is { } kopecks ? UnitCost.FromKopecks(kopecks).Value : null);
+            new OperationTotals(new ProductId(1), Marketplace.Ozon, new DateOnly(2026, 12, 1), kind, quantity, amount, 0, 0, SignedCost(kind, quantity, cost), quantity),
+            isCostKnown: cost is not null);
+
+    private static long SignedCost(OperationKind kind, int quantity, long? cost) =>
+        (kind == OperationKind.Return ? -quantity : quantity) * (cost ?? 0);
 }

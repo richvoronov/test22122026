@@ -1,7 +1,13 @@
 export type Marketplace = 'ozon' | 'wildberries'
 
 export type ProductSignal =
-  'missingCost' | 'loss' | 'marketplaceLoss' | 'lowMargin' | 'highReturns' | 'highAdvertising'
+  | 'shortage'
+  | 'unmatchedReturn'
+  | 'loss'
+  | 'marketplaceLoss'
+  | 'lowMargin'
+  | 'highReturns'
+  | 'highAdvertising'
 
 export type Pnl = {
   soldUnits: number
@@ -27,13 +33,16 @@ export type MarketplacePnl = { marketplace: Marketplace; pnl: Pnl }
 
 export type Day = { date: string; revenue: number; profit: number }
 
+export type Stock = { units: number; value: number }
+
 export type Product = {
   id: number
   sku: string
   name: string
   category: string
-  unitCost: number | null
-  costs: { effectiveFrom: string; unitCost: number }[]
+  stock: Stock
+  missingUnits: number
+  unmatchedReturns: number
   pnl: Pnl
   marketplaces: MarketplacePnl[]
   signals: ProductSignal[]
@@ -49,6 +58,7 @@ export type AnalyticsReport = {
   marketplaces: MarketplacePnl[]
   days: Day[]
   products: Product[]
+  stock: Stock
 }
 
 export type AnalyticsFilters = {

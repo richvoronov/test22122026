@@ -13,5 +13,12 @@ public interface IOperationLedger
     Task<bool> TryRecordAsync(
         IReadOnlyCollection<MarketplaceOperation> added, ImportRecord import, CancellationToken cancellationToken);
 
+    Task<bool> TryAddAsync(IReadOnlyCollection<MarketplaceOperation> operations, CancellationToken cancellationToken);
+
+    // False: there is nothing with this number
+    Task<bool> DeleteAsync(string number, CancellationToken cancellationToken);
+
+    Task<int> ReadMissingUnitsAsync(OperationKey sale, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<ImportRecord>> ReadRecentImportsAsync(int count, CancellationToken cancellationToken);
 }

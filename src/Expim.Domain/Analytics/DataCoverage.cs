@@ -1,26 +1,37 @@
 namespace Expim.Domain.Analytics;
 
-// First and last day with operations on every marketplace that has any
+// First and last day with data; shared bounds are the days every marketplace has operations for
 public sealed class DataCoverage
 {
-    private readonly DateOnly _sharedFrom;
-    private readonly DateOnly _sharedTo;
+    private readonly (DateOnly From, DateOnly To)? _shared;
 
-    private DataCoverage(IReadOnlyCollection<(DateOnly From, DateOnly To)> byMarketplace)
+    private DataCoverage(DateOnly from, DateOnly to, (DateOnly From, DateOnly To)? shared)
     {
-        From = byMarketplace.Min(item => item.From);
-        To = byMarketplace.Max(item => item.To);
-        _sharedFrom = byMarketplace.Max(item => item.From);
-        _sharedTo = byMarketplace.Min(item => item.To);
+        From = from;
+        To = to;
+        _shared = shared;
     }
 
     public DateOnly From { get; }
     public DateOnly To { get; }
 
-    public static DataCoverage? Of(IReadOnlyCollection<(DateOnly From, DateOnly To)> byMarketplace) =>
-        byMarketplace.Count > 0 ? new DataCoverage(byMarketplace) : null;
+    public static DataCoverage? Of(
+        IReadOnlyCollection<(DateOnly From, DateOnly To)> byMarketplace, (DateOnly From, DateOnly To)? receipts = null)
+    {
+        List<(DateOnly From, DateOnly To)> all = [.. byMarketplace];
+        if (receipts is { } purchased)
+            all.Add(purchased);
+        if (all.Count == 0)
+            return null;
+
+        return new DataCoverage(
+            all.Min(item => item.From), all.Max(item => item.To),
+            byMarketplace.Count > 0 ? (byMarketplace.Max(item => item.From), byMarketplace.Min(item => item.To)) : null);
+    }
 
     // Days that miss a marketplace, in either period, would show fake growth or decline
     public Period? ComparableWith(Period period) =>
-        period.Previous() is { } previous && previous.From >= _sharedFrom && period.To <= _sharedTo ? previous : null;
+        _shared is { } shared && period.Previous() is { } previous && previous.From >= shared.From && period.To <= shared.To
+            ? previous
+            : null;
 }

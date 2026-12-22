@@ -1,5 +1,5 @@
-// Пересобирает demo/*.csv и demo/catalog.json. Генератор случайных чисел с фиксированным зерном:
-// одинаковый запуск даёт одинаковые файлы.
+// Пересобирает demo/large — большой вымышленный набор для проверки скорости и сложных случаев.
+// Генератор случайных чисел с фиксированным зерном: одинаковый запуск даёт одинаковые файлы.
 import { writeFileSync } from 'node:fs'
 
 const ACQUIRING = 0.02
@@ -93,32 +93,39 @@ const toWildberries = (rows) => {
   ]
 }
 
-const save = (name, lines, directory = 'demo') => writeFileSync(new URL(`../${directory}/${name}`, import.meta.url), `${lines.join('\n')}\n`)
+const save = (name, lines) => writeFileSync(new URL(`../demo/large/${name}`, import.meta.url), `${lines.join('\n')}\n`)
 const days = Array.from({ length: DAYS }, (_, index) => LAST_DAY - (DAYS - 1 - index) * DAY_MS)
-const nextDay = [LAST_DAY + DAY_MS]
 
-const ozonRows = buildRows('ozon', 'OZ', days)
-save('ozon.csv', toOzon(ozonRows))
-save('wildberries.csv', toWildberries(buildRows('wb', 'WB', days)))
+const rowsByField = { ozon: buildRows('ozon', 'OZ', days), wb: buildRows('wb', 'WB', days) }
+save('ozon.csv', toOzon(rowsByField.ozon))
+save('wildberries.csv', toWildberries(rowsByField.wb))
 
-// Файл для ручной проверки импорта: новый день, исправление старой строки и три ошибки
-const corrected = ozonRows.findLast((row) => row.kind === 'sale')
-const SAMPLES = 'web/public/samples'
-save('ozon-22-12.csv', [
-  ...toOzon([...buildRows('ozon', 'OZ-2212', nextDay), { ...corrected, delivery: corrected.delivery + 40 }]),
-  'OZ-2212-900001;22.12.2026;ABC-999;Доставка покупателю;1;990,00;168,30;80,00',
-  'OZ-2212-900002;2026-12-22;KTC-001;Доставка покупателю;1;1490,00;253,30;92,00',
-  'OZ-2212-900003;22.12.2026;KTC-001;Доставка покупателю;0;1490,00;253,30;92,00',
-], SAMPLES)
-save('wildberries-22-12.csv', toWildberries(buildRows('wb', 'WB-2212', nextDay)), SAMPLES)
+const FIRST_PURCHASE = days[0]
+const SECOND_PURCHASE = Date.UTC(2026, 10, 5)
+const THIRD_PURCHASE = Date.UTC(2026, 11, 1)
 
-const firstDay = isoDate(days[0])
-save('catalog.json', [JSON.stringify(products.map(({ sku, name, category, cost, nmId }) => ({
-  sku, name, category,
-  listings: [{ marketplace: 'ozon', externalSku: sku }, { marketplace: 'wildberries', externalSku: nmId }],
-  // С 1 декабря закупка подорожала: прибыль за ноябрь при этом не должна измениться
-  costs: cost === null ? [] : [
-    { effectiveFrom: firstDay, unitCostKopecks: cost * 100 },
-    { effectiveFrom: '2026-12-01', unitCostKopecks: Math.round(cost * 1.06) * 100 },
-  ],
+// Три закупки, каждая дороже прежней. Запаса хватает с избытком, кроме товара без цены закупки: его последняя партия
+// меньше спроса, поэтому часть продаж остаётся без поступления
+const buildReceipts = ({ sku, nmId, cost }) => {
+  const getSold = (from, to) =>
+    [...rowsByField.ozon, ...rowsByField.wb]
+      .filter((row) => (row.sku === sku || row.sku === nmId) && row.kind === 'sale' && row.time >= from && row.time < to)
+      .reduce((sum, row) => sum + row.quantity, 0)
+  const price = cost ?? 190
+  const lastBatchShare = cost === null ? 0.6 : 1.3
+  return [
+    [FIRST_PURCHASE, getSold(FIRST_PURCHASE, SECOND_PURCHASE) * 1.05, price],
+    [SECOND_PURCHASE, getSold(SECOND_PURCHASE, THIRD_PURCHASE) * 1.05, price * 1.03],
+    [THIRD_PURCHASE, getSold(THIRD_PURCHASE, LAST_DAY + DAY_MS) * lastBatchShare, price * 1.06],
+  ].map(([time, quantity, unitCost]) => ({
+    date: isoDate(time),
+    quantity: Math.ceil(quantity),
+    unitCostKopecks: Math.round(unitCost) * 100,
+  }))
+}
+
+save('catalog.json', [JSON.stringify(products.map((product) => ({
+  sku: product.sku, name: product.name, category: product.category,
+  listings: [{ marketplace: 'ozon', externalSku: product.sku }, { marketplace: 'wildberries', externalSku: product.nmId }],
+  receipts: buildReceipts(product),
 })), null, 2)])

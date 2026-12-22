@@ -11,6 +11,7 @@ test('kopecks are shown as whole rubles', () => {
 
 test('an exact amount keeps kopecks', () => {
   expect(plain(formatExactRubles(250_50))).toBe('250,50 ₽')
+  expect(plain(formatExactRubles(-1_800_00))).toBe('−1 800 ₽')
 })
 
 test('a tiny loss is not shown as minus zero', () => {

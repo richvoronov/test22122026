@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Expim.Application.Inventory;
 using Expim.Application.Sales;
 using Expim.Domain;
 using Expim.Domain.Catalog;
@@ -9,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Expim.Infrastructure.Demo;
 
 // Demo sales go through the regular import, so the seed also proves the import works
-internal sealed class DemoDataSeeder(ExpimDbContext db, ImportReportUseCase importReport)
+internal sealed class DemoDataSeeder(ExpimDbContext db, ImportReportUseCase importReport, AddReceiptUseCase addReceipt)
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -26,8 +27,14 @@ internal sealed class DemoDataSeeder(ExpimDbContext db, ImportReportUseCase impo
         await using (var catalog = File.OpenRead(Path.Combine(directory, "catalog.json")))
         {
             var products = await JsonSerializer.DeserializeAsync<List<DemoProduct>>(catalog, JsonOptions, cancellationToken);
-            db.Products.AddRange(products!.Select(ToProduct));
-            await db.SaveChangesAsync(cancellationToken);
+            foreach (var demo in products!)
+            {
+                var product = ToProduct(demo);
+                db.Products.Add(product);
+                await db.SaveChangesAsync(cancellationToken);
+                foreach (var receipt in demo.Receipts)
+                    _ = (await addReceipt.ExecuteAsync(Guid.NewGuid(), product.Id, receipt.Date, receipt.Quantity, receipt.UnitCostKopecks, cancellationToken)).Value;
+            }
         }
 
         await ImportAsync(Marketplace.Ozon, "ozon.csv");
@@ -48,15 +55,13 @@ internal sealed class DemoDataSeeder(ExpimDbContext db, ImportReportUseCase impo
         var product = Product.Create(demo.Sku, demo.Name, demo.Category).Value;
         foreach (var listing in demo.Listings)
             _ = product.ListOn(listing.Marketplace, listing.ExternalSku).Value;
-        foreach (var cost in demo.Costs)
-            product.SetCost(cost.EffectiveFrom, UnitCost.FromKopecks(cost.UnitCostKopecks).Value);
         return product;
     }
 
     private sealed record DemoProduct(
-        string Sku, string Name, string Category, IReadOnlyList<DemoListing> Listings, IReadOnlyList<DemoCost> Costs);
+        string Sku, string Name, string Category, IReadOnlyList<DemoListing> Listings, IReadOnlyList<DemoReceipt> Receipts);
 
     private sealed record DemoListing(Marketplace Marketplace, string ExternalSku);
 
-    private sealed record DemoCost(DateOnly EffectiveFrom, long UnitCostKopecks);
+    private sealed record DemoReceipt(DateOnly Date, int Quantity, long UnitCostKopecks);
 }

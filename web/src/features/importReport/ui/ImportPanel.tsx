@@ -101,7 +101,7 @@ export const ImportPanel = reatomComponent(() => {
         />
         <p className={styles.hint}>
           CSV в кодировке UTF-8.{' '}
-          <a className={styles.link} href={`/samples/${marketplace}-22-12.csv`} download>
+          <a className={styles.link} href={`/samples/${marketplace}.csv`} download>
             Скачать пример для {MARKETPLACE_NAME[marketplace]}
           </a>
           . Файл можно загрузить повторно: операции не задвоятся, исправленные обновятся.

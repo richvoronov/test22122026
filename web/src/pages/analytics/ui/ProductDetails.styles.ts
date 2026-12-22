@@ -23,7 +23,7 @@ export const styles = {
       fontWeight: '400',
       textAlign: 'end',
     },
-    '& tbody th': { textAlign: 'start' },
+    '& tbody th, & thead th:first-child': { textAlign: 'start' },
     '& thead': { color: 'fg.muted' },
   }),
   profit: css({ '& th, & td': { fontWeight: '600!' } }),

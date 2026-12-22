@@ -3,28 +3,40 @@ import { css, cva } from '#styled-system/css'
 export const styles = {
   totals: css({
     display: 'grid',
-    gridTemplateColumns: '1.25fr 1fr 1.25fr 1fr',
+    gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
     gap: '2',
-    _tablet: { gridTemplateColumns: '1fr 1fr' },
+    _tablet: { gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))' },
     _phone: { gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' },
   }),
   total: css({
-    display: 'flex',
-    gap: '3',
+    display: 'grid',
+    alignContent: 'start',
+    gap: '0.5',
     p: '4',
     borderRadius: '2xl',
     bg: 'bg.panel',
-    _phone: { flexDirection: 'column', gap: '2', p: '3' },
+    textAlign: 'start',
+    cursor: 'pointer',
+    transition: 'box-shadow 0.15s',
+    _hover: { boxShadow: 'cardRaised2' },
+    _phone: { p: '3', _first: { gridColumn: '1 / -1' } },
+  }),
+  label: css({
+    display: 'flex',
+    alignItems: 'center',
+    gap: '2',
+    mb: '1',
+    color: 'fg.muted',
+    _phone: { gap: '1.5', fontSizePx: 14 },
   }),
   value: css({
-    display: 'block',
     fontSizePx: 24,
     fontWeight: '500',
     lineHeight: '1.25',
     whiteSpace: 'nowrap',
     _phone: { fontSizePx: 20 },
   }),
-  label: css({ color: 'fg.muted' }),
+  detail: css({ color: 'fg.muted', fontSizePx: 14 }),
   note: css({ mt: '3', px: '1', color: 'fg.muted', fontSizePx: 14 }),
 }
 
@@ -33,8 +45,8 @@ export const icon = cva({
     display: 'grid',
     placeItems: 'center',
     flexShrink: '0',
-    boxSizePx: 40,
-    borderRadius: 'xl',
+    boxSizePx: 32,
+    borderRadius: 'lg',
   },
   variants: {
     tone: {

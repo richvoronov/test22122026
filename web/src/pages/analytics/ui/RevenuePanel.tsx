@@ -19,7 +19,7 @@ const GAP = 0.03
 
 const UNCOSTED = {
   key: 'uncosted',
-  name: 'Нет себестоимости',
+  name: 'Не учтено',
   getAmount: (pnl: Pnl) => pnl.uncostedContribution,
 } as const
 
@@ -28,8 +28,15 @@ const getPartTitle = (name: string, amount: number, revenue: number) =>
 
 const getCaption = ({ profit, isCostKnown }: Pnl) => {
   if ((profit ?? 0) < 0) return 'расходы больше выручки'
-  return isCostKnown ? 'маржа' : 'маржа товаров с\u00a0себестоимостью'
+  return isCostKnown ? 'маржа' : 'маржа без товаров с\u00a0неизвестной себестоимостью'
 }
+
+const SUMMARY = [
+  { name: 'Выручка', getAmount: (pnl: Pnl) => pnl.revenue },
+  { name: 'Расходы', getAmount: (pnl: Pnl) => pnl.revenue - pnl.payout },
+  { name: 'К выплате', getAmount: (pnl: Pnl) => pnl.payout },
+  { name: 'Прибыль', getAmount: (pnl: Pnl) => pnl.profit },
+]
 
 const Gauge = ({ totals }: { totals: Pnl }) => {
   const parts = [...REVENUE_PARTS, UNCOSTED]
@@ -90,9 +97,11 @@ const Gauge = ({ totals }: { totals: Pnl }) => {
 type RevenuePanelProps = { totals: Pnl; marketplaces: MarketplacePnl[] }
 
 export const RevenuePanel = ({ totals, marketplaces }: RevenuePanelProps) => {
-  const parts = totals.isCostKnown ? REVENUE_PARTS : [...REVENUE_PARTS, UNCOSTED]
+  const parts = [...REVENUE_PARTS, UNCOSTED].filter(
+    ({ key, getAmount }) => key === 'profit' || getAmount(totals) !== 0,
+  )
   return (
-    <Panel title="Куда уходит выручка">
+    <Panel title="Площадки: куда уходит выручка">
       <Gauge totals={totals} />
       <div className={styles.card}>
         <table className={styles.table}>
@@ -127,19 +136,19 @@ export const RevenuePanel = ({ totals, marketplaces }: RevenuePanelProps) => {
             ))}
           </tbody>
           <tfoot>
-            <tr>
-              <th scope="row">К выплате по расчёту</th>
-              {marketplaces.map(({ marketplace, pnl }) => (
-                <td key={marketplace}>{formatRubles(pnl.payout)}</td>
-              ))}
-            </tr>
+            {SUMMARY.map(({ name, getAmount }) => (
+              <tr key={name}>
+                <th scope="row">{name}</th>
+                {marketplaces.map(({ marketplace, pnl }) => (
+                  <td key={marketplace}>{formatRubles(getAmount(pnl))}</td>
+                ))}
+              </tr>
+            ))}
           </tfoot>
         </table>
       </div>
       <p className={styles.note}>
-        К выплате — выручка минус всё, что удержала площадка, до закупки. Сверьте с суммой к оплате
-        в личном кабинете за те же дни: если расходится, загружено не всё или рекламу оплачивали
-        отдельно.
+        К выплате — выручка минус удержания площадки. Сравните с суммой к оплате в личном кабинете.
       </p>
     </Panel>
   )

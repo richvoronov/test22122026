@@ -1,6 +1,6 @@
 export { changeFiltersAction, filtersComputed, reportResource } from './model/analytics.ts'
 export { MARKETPLACE_NAME, SIGNAL_NAME } from './model/constants.ts'
-export { isDemoResource } from './model/demo.ts'
+export { demoDatasetResource } from './model/demo.ts'
 export { explainSignal } from './model/explainSignal.ts'
 export { filterProducts } from './model/filterProducts.ts'
 export { getPointsChange, getRelativeChange, type Change } from './model/getChange.ts'

@@ -23,12 +23,11 @@ export const AttentionPanel = ({ products }: { products: Product[] }) => {
     <Panel title="Требуют внимания" count={productsWithSignals.length}>
       {losses > 0 && (
         <p className={styles.losses}>
-          Убыточные продажи за период стоили {formatRubles(losses)}: столько потеряли товары на тех
-          площадках, где они в минусе.
+          За период товары потеряли {formatRubles(losses)} на площадках, где они в минусе.
         </p>
       )}
       {productsWithSignals.length === 0 && (
-        <p className={styles.empty}>Все товары прибыльны, себестоимость внесена.</p>
+        <p className={styles.empty}>Все товары прибыльны, поступлений хватает на все продажи.</p>
       )}
       <ul className={styles.list}>
         {productsWithSignals.map((product) => (

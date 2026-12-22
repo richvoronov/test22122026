@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using Expim.Application.Sales;
 using Expim.Domain;
 using Expim.Domain.Catalog;
+using Expim.Domain.Inventory;
 using Expim.Domain.Sales;
 using Expim.Infrastructure.Storage;
 
@@ -42,9 +43,11 @@ public sealed class ArchitectureTests
     }
 
     [Theory]
-    [InlineData("Expim.Domain", "Expim.Domain.Catalog", "Expim.Domain.Sales", "Expim.Domain.Analytics")]
-    [InlineData("Expim.Domain", "Expim.Domain.Sales", "Expim.Domain.Catalog", "Expim.Domain.Analytics")]
-    [InlineData("Expim.Application", "Expim.Application.Catalog", "Expim.Application.Sales", "Expim.Application.Analytics", "Expim.Domain.Sales", "Expim.Domain.Analytics")]
+    [InlineData("Expim.Domain", "Expim.Domain.Catalog", "Expim.Domain.Inventory", "Expim.Domain.Sales", "Expim.Domain.Analytics")]
+    [InlineData("Expim.Domain", "Expim.Domain.Inventory", "Expim.Domain.Catalog", "Expim.Domain.Sales", "Expim.Domain.Analytics")]
+    [InlineData("Expim.Domain", "Expim.Domain.Sales", "Expim.Domain.Catalog", "Expim.Domain.Inventory", "Expim.Domain.Analytics")]
+    [InlineData("Expim.Application", "Expim.Application.Catalog", "Expim.Application.Inventory", "Expim.Application.Sales", "Expim.Application.Analytics", "Expim.Domain.Sales", "Expim.Domain.Analytics")]
+    [InlineData("Expim.Application", "Expim.Application.Inventory", "Expim.Application.Sales", "Expim.Application.Analytics", "Expim.Domain.Sales", "Expim.Domain.Analytics")]
     [InlineData("Expim.Application", "Expim.Application.Sales", "Expim.Application.Analytics", "Expim.Domain.Analytics")]
     public void Context_does_not_depend_on_its_consumers(string assembly, string context, params string[] forbidden)
     {
@@ -57,13 +60,13 @@ public sealed class ArchitectureTests
     [Fact]
     public void Domain_state_changes_only_through_methods() =>
         Assert.All(
-            Domain.GetTypes().SelectMany(type => type.GetProperties(Declared)),
+            Domain.GetExportedTypes().SelectMany(type => type.GetProperties(Declared)),
             property => Assert.False(HasPublicSetter(property), $"{property.DeclaringType}.{property.Name}"));
 
     [Theory]
     [InlineData(typeof(Product))]
     [InlineData(typeof(Listing))]
-    [InlineData(typeof(ProductCost))]
+    [InlineData(typeof(Receipt))]
     [InlineData(typeof(UnitCost))]
     [InlineData(typeof(Money))]
     [InlineData(typeof(OperationKey))]

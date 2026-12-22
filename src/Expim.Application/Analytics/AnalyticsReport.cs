@@ -9,7 +9,8 @@ public sealed record AnalyticsReport(
     PnlDto Totals, PnlDto? PreviousTotals,
     IReadOnlyList<MarketplacePnlDto> Marketplaces,
     IReadOnlyList<DayDto> Days,
-    IReadOnlyList<ProductDto> Products);
+    IReadOnlyList<ProductDto> Products,
+    StockDto Stock);
 
 // Amounts are kopecks, shares go from 0 to 1
 public sealed record PnlDto(
@@ -35,8 +36,9 @@ public sealed record MarketplacePnlDto(Marketplace Marketplace, PnlDto Pnl);
 
 public sealed record DayDto(DateOnly Date, long Revenue, long Profit);
 
-public sealed record CostDto(DateOnly EffectiveFrom, long UnitCost);
+// Goods on hand at the end of the period, on all marketplaces: the warehouse is shared
+public sealed record StockDto(int Units, long Value);
 
 public sealed record ProductDto(
-    int Id, string Sku, string Name, string Category, long? UnitCost, IReadOnlyList<CostDto> Costs, PnlDto Pnl,
+    int Id, string Sku, string Name, string Category, StockDto Stock, int MissingUnits, int UnmatchedReturns, PnlDto Pnl,
     IReadOnlyList<MarketplacePnlDto> Marketplaces, IReadOnlyList<ProductSignal> Signals);

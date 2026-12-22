@@ -17,7 +17,7 @@ partial class ExpimDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222171911_Initial";
+    public override string LastMigrationId => "20261222191658_FifoCosting";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -79,17 +79,43 @@ partial class ExpimDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Products");
             });
 
-        modelBuilder.Entity("Expim.Domain.Catalog.ProductCost", b =>
+        modelBuilder.Entity("Expim.Domain.Inventory.CostAllocation", b =>
             {
-                b.Property<int>("Id")
+                b.Property<long>("OperationId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("ReceiptId")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("INTEGER");
+
+                b.HasKey("OperationId", "ReceiptId");
+
+                b.HasIndex("ReceiptId");
+
+                b.ToTable("CostAllocations");
+            });
+
+        modelBuilder.Entity("Expim.Domain.Inventory.Receipt", b =>
+            {
+                var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
                     .HasColumnType("INTEGER");
 
-                b.Property<DateOnly>("EffectiveFrom")
+                SqlitePropertyBuilderExtensions.UseAutoincrement(id);
+
+                b.Property<DateOnly>("Date")
                     .HasColumnType("TEXT");
 
                 b.Property<int>("ProductId")
                     .HasColumnType("INTEGER");
+
+                b.Property<int>("Quantity")
+                    .HasColumnType("INTEGER");
+
+                b.Property<Guid>("RequestId")
+                    .HasColumnType("TEXT");
 
                 b.Property<long>("UnitCost")
                     .HasColumnType("INTEGER")
@@ -97,10 +123,12 @@ partial class ExpimDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("ProductId", "EffectiveFrom")
+                b.HasIndex("RequestId")
                     .IsUnique();
 
-                b.ToTable("ProductCosts");
+                b.HasIndex("ProductId", "Date");
+
+                b.ToTable("Receipts");
             });
 
         modelBuilder.Entity("Expim.Domain.Sales.ImportRecord", b =>
@@ -212,12 +240,27 @@ partial class ExpimDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
-        modelBuilder.Entity("Expim.Domain.Catalog.ProductCost", b =>
+        modelBuilder.Entity("Expim.Domain.Inventory.CostAllocation", b =>
+            {
+                b.HasOne("Expim.Domain.Sales.MarketplaceOperation", null)
+                    .WithMany()
+                    .HasForeignKey("OperationId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Expim.Domain.Inventory.Receipt", null)
+                    .WithMany()
+                    .HasForeignKey("ReceiptId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Expim.Domain.Inventory.Receipt", b =>
             {
                 b.HasOne("Expim.Domain.Catalog.Product", null)
-                    .WithMany("Costs")
+                    .WithMany()
                     .HasForeignKey("ProductId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
             });
 
@@ -232,8 +275,6 @@ partial class ExpimDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Expim.Domain.Catalog.Product", b =>
             {
-                b.Navigation("Costs");
-
                 b.Navigation("Listings");
             });
 #pragma warning restore 612, 618
