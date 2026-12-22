@@ -15,3 +15,7 @@ csharp_style_namespace_declarations = file_scoped:warning
 [tests/**.cs]
 # Test names read as facts
 dotnet_diagnostic.CA1707.severity = none
+
+[**/Migrations/*.cs]
+generated_code = true
+dotnet_analyzer_diagnostic.severity = none

@@ -52,7 +52,7 @@ public sealed record ProfitAndLoss
             },
             OperationKind.Advertising => new ProfitAndLoss { Advertising = totals.Amount },
             OperationKind.Storage => new ProfitAndLoss { Storage = totals.Amount },
-            _ => throw new ArgumentOutOfRangeException(nameof(totals), totals.Kind, "Неизвестный вид операции"),
+            _ => throw new ArgumentOutOfRangeException(nameof(totals), totals.Kind, "Unknown operation kind"),
         };
 
         return unitCostKopecks is not null
