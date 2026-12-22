@@ -1,0 +1,293 @@
+[
+  {
+    "sku": "KTC-001",
+    "name": "Набор контейнеров для еды, 10 шт.",
+    "category": "Кухня",
+    "listings": [
+      {
+        "marketplace": "ozon",
+        "externalSku": "KTC-001"
+      },
+      {
+        "marketplace": "wildberries",
+        "externalSku": "184500120"
+      }
+    ],
+    "costs": [
+      {
+        "effectiveFrom": "2026-09-23",
+        "unitCostKopecks": 52000
+      },
+      {
+        "effectiveFrom": "2026-12-01",
+        "unitCostKopecks": 55100
+      }
+    ]
+  },
+  {
+    "sku": "KTC-002",
+    "name": "Сковорода с антипригарным покрытием, 28 см",
+    "category": "Кухня",
+    "listings": [
+      {
+        "marketplace": "ozon",
+        "externalSku": "KTC-002"
+      },
+      {
+        "marketplace": "wildberries",
+        "externalSku": "184508039"
+      }
+    ],
+    "costs": [
+      {
+        "effectiveFrom": "2026-09-23",
+        "unitCostKopecks": 98000
+      },
+      {
+        "effectiveFrom": "2026-12-01",
+        "unitCostKopecks": 103900
+      }
+    ]
+  },
+  {
+    "sku": "KTC-003",
+    "name": "Термокружка стальная, 450 мл",
+    "category": "Кухня",
+    "listings": [
+      {
+        "marketplace": "ozon",
+        "externalSku": "KTC-003"
+      },
+      {
+        "marketplace": "wildberries",
+        "externalSku": "184515958"
+      }
+    ],
+    "costs": [
+      {
+        "effectiveFrom": "2026-09-23",
+        "unitCostKopecks": 41000
+      },
+      {
+        "effectiveFrom": "2026-12-01",
+        "unitCostKopecks": 43500
+      }
+    ]
+  },
+  {
+    "sku": "KTC-004",
+    "name": "Весы кухонные электронные",
+    "category": "Кухня",
+    "listings": [
+      {
+        "marketplace": "ozon",
+        "externalSku": "KTC-004"
+      },
+      {
+        "marketplace": "wildberries",
+        "externalSku": "184523877"
+      }
+    ],
+    "costs": [
+      {
+        "effectiveFrom": "2026-09-23",
+        "unitCostKopecks": 39000
+      },
+      {
+        "effectiveFrom": "2026-12-01",
+        "unitCostKopecks": 41300
+      }
+    ]
+  },
+  {
+    "sku": "HOM-001",
+    "name": "Органайзер для белья, 3 шт.",
+    "category": "Дом",
+    "listings": [
+      {
+        "marketplace": "ozon",
+        "externalSku": "HOM-001"
+      },
+      {
+        "marketplace": "wildberries",
+        "externalSku": "184531796"
+      }
+    ],
+    "costs": [
+      {
+        "effectiveFrom": "2026-09-23",
+        "unitCostKopecks": 31000
+      },
+      {
+        "effectiveFrom": "2026-12-01",
+        "unitCostKopecks": 32900
+      }
+    ]
+  },
+  {
+    "sku": "HOM-002",
+    "name": "Кашпо напольное, 40 см",
+    "category": "Дом",
+    "listings": [
+      {
+        "marketplace": "ozon",
+        "externalSku": "HOM-002"
+      },
+      {
+        "marketplace": "wildberries",
+        "externalSku": "184539715"
+      }
+    ],
+    "costs": [
+      {
+        "effectiveFrom": "2026-09-23",
+        "unitCostKopecks": 89000
+      },
+      {
+        "effectiveFrom": "2026-12-01",
+        "unitCostKopecks": 94300
+      }
+    ]
+  },
+  {
+    "sku": "HOM-003",
+    "name": "Лампа настольная светодиодная",
+    "category": "Дом",
+    "listings": [
+      {
+        "marketplace": "ozon",
+        "externalSku": "HOM-003"
+      },
+      {
+        "marketplace": "wildberries",
+        "externalSku": "184547634"
+      }
+    ],
+    "costs": [
+      {
+        "effectiveFrom": "2026-09-23",
+        "unitCostKopecks": 76000
+      },
+      {
+        "effectiveFrom": "2026-12-01",
+        "unitCostKopecks": 80600
+      }
+    ]
+  },
+  {
+    "sku": "HOM-004",
+    "name": "Плед флисовый, 150×200 см",
+    "category": "Дом",
+    "listings": [
+      {
+        "marketplace": "ozon",
+        "externalSku": "HOM-004"
+      },
+      {
+        "marketplace": "wildberries",
+        "externalSku": "184555553"
+      }
+    ],
+    "costs": [
+      {
+        "effectiveFrom": "2026-09-23",
+        "unitCostKopecks": 54000
+      },
+      {
+        "effectiveFrom": "2026-12-01",
+        "unitCostKopecks": 57200
+      }
+    ]
+  },
+  {
+    "sku": "CLT-001",
+    "name": "Халат махровый женский",
+    "category": "Одежда",
+    "listings": [
+      {
+        "marketplace": "ozon",
+        "externalSku": "CLT-001"
+      },
+      {
+        "marketplace": "wildberries",
+        "externalSku": "184563472"
+      }
+    ],
+    "costs": [
+      {
+        "effectiveFrom": "2026-09-23",
+        "unitCostKopecks": 115000
+      },
+      {
+        "effectiveFrom": "2026-12-01",
+        "unitCostKopecks": 121900
+      }
+    ]
+  },
+  {
+    "sku": "CLT-002",
+    "name": "Носки хлопковые, 10 пар",
+    "category": "Одежда",
+    "listings": [
+      {
+        "marketplace": "ozon",
+        "externalSku": "CLT-002"
+      },
+      {
+        "marketplace": "wildberries",
+        "externalSku": "184571391"
+      }
+    ],
+    "costs": [
+      {
+        "effectiveFrom": "2026-09-23",
+        "unitCostKopecks": 28000
+      },
+      {
+        "effectiveFrom": "2026-12-01",
+        "unitCostKopecks": 29700
+      }
+    ]
+  },
+  {
+    "sku": "PET-001",
+    "name": "Лежанка для кошек",
+    "category": "Питомцы",
+    "listings": [
+      {
+        "marketplace": "ozon",
+        "externalSku": "PET-001"
+      },
+      {
+        "marketplace": "wildberries",
+        "externalSku": "184579310"
+      }
+    ],
+    "costs": [
+      {
+        "effectiveFrom": "2026-09-23",
+        "unitCostKopecks": 83000
+      },
+      {
+        "effectiveFrom": "2026-12-01",
+        "unitCostKopecks": 88000
+      }
+    ]
+  },
+  {
+    "sku": "PET-002",
+    "name": "Игровой набор для кошек, 7 предметов",
+    "category": "Питомцы",
+    "listings": [
+      {
+        "marketplace": "ozon",
+        "externalSku": "PET-002"
+      },
+      {
+        "marketplace": "wildberries",
+        "externalSku": "184587229"
+      }
+    ],
+    "costs": []
+  }
+]
