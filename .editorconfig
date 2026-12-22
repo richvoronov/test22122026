@@ -13,5 +13,5 @@ dotnet_sort_system_directives_first = true
 csharp_style_namespace_declarations = file_scoped:warning
 
 [tests/**.cs]
-# Имена тестов читаются как предложения
+# Test names read as facts
 dotnet_diagnostic.CA1707.severity = none
