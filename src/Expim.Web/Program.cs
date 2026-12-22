@@ -1,5 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Expim.Application.Analytics;
+using Expim.Application.Catalog;
 using Expim.Application.Demo;
 using Expim.Application.Importing;
 using Expim.Application.Storage;
@@ -11,8 +13,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddDbContext<ExpimDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("Expim")));
+builder.Services.AddScoped<GetAnalyticsUseCase>();
 builder.Services.AddScoped<GetImportsUseCase>();
 builder.Services.AddScoped<ImportReportUseCase>();
+builder.Services.AddScoped<SetProductCostUseCase>();
 builder.Services.AddScoped<DemoDataSeeder>();
 builder.Services.AddProblemDetails();
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
@@ -28,6 +32,8 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 
 var api = app.MapGroup("/api");
+api.MapAnalytics();
+api.MapProducts();
 api.MapImports();
 api.MapFallback(() => Results.Problem("Такого адреса нет", statusCode: StatusCodes.Status404NotFound));
 app.MapFallbackToFile("index.html");
