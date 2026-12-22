@@ -1,0 +1,285 @@
+import type { RecipeConfig } from '@pandacss/dev'
+
+export const buttonRecipe: Partial<RecipeConfig> = {
+  base: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 'xl',
+    cursor: 'pointer',
+    fontWeight: 400,
+    focusVisibleRing: 'outside',
+    '--button-press-scale': '0.96',
+    '--button-release-duration': '0.1s',
+    '--button-release-easing': 'ease-out',
+    transform: 'scale(1)',
+    transitionProperty: 'transform, color, background-color',
+    transitionDuration: 'var(--button-release-duration), 0.15s, 0.15s',
+    transitionTimingFunction: 'var(--button-release-easing), linear, linear',
+    // Кнопки-якоря поповеров (триггеры Menu/Popover/Select получают aria-haspopup
+    // от Ark) не скейлим при нажатии: floating-ui замеряет якорь в момент
+    // pointerdown, и сжатый scale(0.96) rect (~2px по X) заставляет уже открытый
+    // оверлей прыгать после отпускания кнопки.
+    '&:not(:disabled, [aria-disabled=true], [aria-haspopup]):active': {
+      transform: 'scale(var(--button-press-scale))',
+      transitionProperty: 'none',
+    },
+    '&:is(:disabled, [data-loading])': {
+      cursor: 'not-allowed',
+      pointerEvents: 'none',
+      opacity: 0.5,
+    },
+  },
+  variants: {
+    variant: {
+      solid: {
+        bg: 'gray.solid',
+        color: 'white.main',
+        borderColor: 'transparent',
+        _hover: { bg: 'gray.solid/90' },
+        _expanded: { bg: 'gray.solid/90' },
+      },
+      subtle: {
+        bg: 'bg.subtle',
+        color: 'fg',
+        borderColor: 'transparent',
+        _hover: { bg: 'bg.muted' },
+        _expanded: { bg: 'bg.muted' },
+      },
+      surface: {
+        bg: 'bg.subtle',
+        color: 'fg',
+        borderColor: 'border',
+        boxShadow: 'none',
+        _hover: { bg: 'bg.muted' },
+        _expanded: { bg: 'bg.muted' },
+      },
+      outline: {
+        bg: 'transparent',
+        color: 'fg',
+        borderColor: 'border',
+        _hover: { bg: 'bg.muted' },
+        _expanded: { bg: 'bg.muted' },
+      },
+      ghost: {
+        bg: 'transparent',
+        color: 'fg',
+        borderColor: 'transparent',
+        _hover: { bg: 'bg.muted' },
+        _expanded: { bg: 'bg.muted' },
+        _highlighted: { bg: 'bg.muted' },
+      },
+      plain: {
+        bg: 'transparent',
+        color: 'fg.muted',
+        borderColor: 'transparent',
+        _hover: { color: 'fg' },
+        _expanded: { color: 'fg' },
+      },
+      raised: {
+        bg: 'bg.panel',
+        color: 'fg',
+        borderColor: 'border.subtle',
+        boxShadow: '0 5px 6px 0 {colors.blackAlpha.100}',
+        _active: { boxShadow: '0 2px 2px 0 {colors.blackAlpha.100}' },
+      },
+    },
+    colorPalette: {
+      gray: {},
+      accent: {},
+      red: {},
+    },
+    size: {
+      xs: {
+        h: '20px',
+        minH: '20px',
+        minW: '20px',
+        px: '6px',
+        borderRadius: 'md',
+        fontSize: '14px',
+        gap: '1',
+      },
+      s: {
+        h: '27px',
+        minH: '27px',
+        minW: '27px',
+        px: '7px',
+        borderRadius: 'lg',
+        fontSize: '14px',
+        gap: '1',
+      },
+      m: { h: '32px', minH: '32px', minW: '32px', px: '12px', fontSize: '15px', gap: '2' },
+      l: {
+        h: '44px',
+        minH: '44px',
+        minW: '44px',
+        px: '30px',
+        borderRadius: '2xl',
+        fontSize: '17px',
+        gap: '2',
+      },
+    },
+    selected: { true: {} },
+    onlyIcon: { true: {} },
+    width: { max: { width: '100%' } },
+    justify: { start: { justifyContent: 'flex-start' } },
+  },
+  compoundVariants: [
+    {
+      variant: 'solid',
+      colorPalette: 'accent',
+      css: {
+        bg: 'accent.main',
+        color: 'white.main',
+        borderColor: 'border',
+        _hover: { bg: 'accent.heavy' },
+        _expanded: { bg: 'accent.heavy' },
+      },
+    },
+    {
+      variant: 'subtle',
+      colorPalette: 'accent',
+      css: {
+        bg: 'accent.light2',
+        color: 'accent.dark2',
+        _hover: { bg: 'accent.light3' },
+        _expanded: { bg: 'accent.light3' },
+      },
+    },
+    {
+      variant: 'surface',
+      colorPalette: 'accent',
+      css: {
+        bg: 'accent.light4',
+        color: 'accent.dark2',
+        borderColor: 'accent.light3Darken',
+        _hover: { bg: 'accent.light3' },
+        _expanded: { bg: 'accent.light3' },
+      },
+    },
+    {
+      variant: 'outline',
+      colorPalette: 'accent',
+      css: {
+        color: 'accent.main',
+        borderColor: 'accent.main',
+        _dark: { color: 'accent.second' },
+        _hover: { bg: 'bg.muted' },
+        _expanded: { bg: 'bg.muted' },
+      },
+    },
+    {
+      variant: 'ghost',
+      colorPalette: 'accent',
+      css: {
+        color: 'accent.main',
+        fontWeight: 500,
+        _dark: { color: 'accent.second' },
+        _hover: { bg: 'bg.muted' },
+        _expanded: { bg: 'bg.muted' },
+      },
+    },
+    {
+      variant: 'plain',
+      colorPalette: 'accent',
+      css: {
+        color: 'accent.main',
+        _dark: { color: 'accent.second' },
+        _hover: { color: 'accent.heavy', _dark: { color: 'accent.light2' } },
+        _expanded: { color: 'accent.heavy', _dark: { color: 'accent.light2' } },
+      },
+    },
+    {
+      variant: 'solid',
+      colorPalette: 'red',
+      css: {
+        bg: 'red.solid',
+        color: 'white.main',
+        _hover: { bg: 'red.solid/90' },
+        _expanded: { bg: 'red.solid/90' },
+      },
+    },
+    {
+      variant: 'subtle',
+      colorPalette: 'red',
+      css: {
+        bg: 'red.subtle',
+        color: 'red.fg',
+        _hover: { bg: 'red.muted' },
+        _expanded: { bg: 'red.muted' },
+      },
+    },
+    {
+      variant: 'surface',
+      colorPalette: 'red',
+      css: {
+        bg: 'red.subtle',
+        color: 'red.fg',
+        borderColor: 'red.border',
+        _hover: { bg: 'red.muted' },
+        _expanded: { bg: 'red.muted' },
+      },
+    },
+    {
+      variant: 'outline',
+      colorPalette: 'red',
+      css: {
+        color: 'red.fg',
+        borderColor: 'red.border',
+        _hover: { bg: 'red.subtle' },
+        _expanded: { bg: 'red.subtle' },
+      },
+    },
+    {
+      variant: 'ghost',
+      colorPalette: 'red',
+      css: {
+        color: 'red.fg',
+        _hover: { bg: 'bg.muted' },
+        _expanded: { bg: 'bg.muted' },
+      },
+    },
+    {
+      variant: 'plain',
+      colorPalette: 'red',
+      css: {
+        color: 'red.fg',
+        _hover: { color: 'red.solid' },
+        _expanded: { color: 'red.solid' },
+      },
+    },
+    {
+      variant: 'ghost',
+      colorPalette: 'gray',
+      css: {
+        color: 'fg.muted',
+        _hover: { bg: 'transparent', color: 'fg' },
+        _expanded: { bg: 'transparent', color: 'fg' },
+      },
+    },
+    {
+      variant: 'solid',
+      selected: true,
+      css: { bg: 'accent.light2', color: 'accent.dark2', _hover: { bg: 'accent.light2' } },
+    },
+    {
+      variant: 'surface',
+      selected: true,
+      css: { bg: 'accent.light2', color: 'accent.dark2', _hover: { bg: 'accent.light2' } },
+    },
+    {
+      variant: 'outline',
+      selected: true,
+      css: { bg: 'accent.light2', color: 'accent.dark2', _hover: { bg: 'accent.light2' } },
+    },
+    {
+      variant: 'ghost',
+      selected: true,
+      css: { bg: 'accent.light2', color: 'accent.dark2', _hover: { bg: 'accent.light2' } },
+    },
+    { size: 'xs', onlyIcon: true, css: { px: '2px' } },
+    { size: 'l', onlyIcon: true, css: { px: '20px' } },
+  ],
+  defaultVariants: { variant: 'surface', size: 'm' },
+  staticCss: ['*'],
+}

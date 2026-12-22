@@ -1,0 +1,58 @@
+import { css } from '#styled-system/css'
+
+export const styles = {
+  page: css({
+    display: 'grid',
+    alignContent: 'start',
+    gap: '4',
+    width: '100%',
+    maxWidthPx: 1480,
+    mx: 'auto',
+    p: '5',
+    _phone: { p: '3' },
+  }),
+  header: css({
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '3',
+  }),
+  title: css({
+    fontSizePx: 30,
+    fontWeight: '500',
+    lineHeight: '1.2',
+    letterSpacing: '-0.01em',
+    _phone: { fontSizePx: 25 },
+  }),
+  report: css({
+    display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr) 380px',
+    alignItems: 'start',
+    gap: '3',
+    transition: 'opacity 0.15s',
+    '&[aria-busy=true]': { opacity: '0.55' },
+    _tablet: { gridTemplateColumns: 'minmax(0, 1fr)' },
+  }),
+  column: css({ display: 'grid', gap: '3', minWidth: '0' }),
+  message: css({
+    px: '6',
+    py: '16',
+    borderRadius: '3xl',
+    bg: 'bg.pane',
+    color: 'fg.muted',
+    textAlign: 'center',
+  }),
+  error: css({
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: '3',
+    px: '4',
+    py: '3',
+    borderRadius: '2xl',
+    bg: 'tone.negativeBg',
+    color: 'tone.negative',
+  }),
+}

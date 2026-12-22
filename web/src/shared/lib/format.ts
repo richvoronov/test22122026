@@ -7,6 +7,8 @@ const dayMonth = new Intl.DateTimeFormat('ru-RU', {
   month: 'short',
   timeZone: 'UTC',
 })
+const fullDay = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeZone: 'UTC' })
+const dateTime = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeStyle: 'short' })
 
 const NBSP = '\u00a0'
 export const NO_VALUE = '—'
@@ -30,3 +32,7 @@ export const formatShare = (share: number | null): string =>
     : withMinus(`${decimal.format(withoutNegativeZero(Math.round(share * 1000) / 10))}${NBSP}%`)
 
 export const formatDay = (isoDate: string): string => dayMonth.format(new Date(isoDate))
+
+export const formatFullDay = (isoDate: string): string => fullDay.format(new Date(isoDate))
+
+export const formatDateTime = (isoDate: string): string => dateTime.format(new Date(isoDate))

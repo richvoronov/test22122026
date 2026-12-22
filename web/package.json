@@ -3,12 +3,18 @@
   "private": true,
   "type": "module",
   "imports": {
+    "#styled-system/*": {
+      "types": "./src/shared/styled-system/*/index.d.ts",
+      "default": "./src/shared/styled-system/*/index.mjs"
+    },
     "#pages/*": "./src/pages/*",
     "#features/*": "./src/features/*",
     "#entities/*": "./src/entities/*",
     "#shared/*": "./src/shared/*"
   },
   "scripts": {
+    "codegen": "panda codegen --clean",
+    "prepare": "npm run codegen",
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
@@ -19,11 +25,20 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test"
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.108.9",
+    "@ark-ui/react": "^5.40.3",
+    "@fontsource-variable/golos-text": "^5.3.1",
+    "@reatom/core": "^1001.3.0",
+    "@reatom/react": "^1001.0.1",
+    "@visx/group": "^4.0.0",
+    "@visx/scale": "^4.0.0",
+    "@visx/shape": "^4.0.0",
+    "lucide-react": "^1.95.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@chakra-ui/panda-preset": "^3.38.0",
+    "@pandacss/dev": "^1.12.3",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
