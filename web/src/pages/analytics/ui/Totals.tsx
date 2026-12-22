@@ -125,8 +125,9 @@ export const Totals = ({
         iconTone="positive"
       />
     </div>
+    <p className={styles.formula}>Прибыль = выручка − расходы − себестоимость</p>
     <p className={styles.note}>
-      Прибыль = выручка − расходы − себестоимость. Нажмите на показатель, чтобы увидеть операции.
+      Нажмите на показатель, чтобы увидеть операции.
       {previous && ' Сравнение — с таким же периодом прямо перед этим.'}
       {!totals.isCostKnown &&
         ` В прибыль не вошли товары, где не хватает поступлений или продаж для возврата: их выручка — ${formatRubles(totals.uncostedRevenue)}, расходы — ${formatRubles(totals.uncostedRevenue - totals.uncostedContribution)}.`}
