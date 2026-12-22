@@ -5,10 +5,11 @@ namespace Expim.Application.Catalog;
 
 public interface IProductCatalog
 {
-    // Changes made to the returned product are stored by SaveAsync
+    // Changes made to the returned product are stored by TrySaveAsync
     Task<Product?> FindAsync(ProductId productId, CancellationToken cancellationToken);
 
-    Task SaveAsync(CancellationToken cancellationToken);
+    // False means that someone has changed the same product in the meantime
+    Task<bool> TrySaveAsync(CancellationToken cancellationToken);
 
     Task<IReadOnlyDictionary<ProductId, Product>> ReadAllAsync(CancellationToken cancellationToken);
 

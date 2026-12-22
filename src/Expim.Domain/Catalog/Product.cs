@@ -73,6 +73,8 @@ public sealed class Listing
 
 public sealed class ProductCost
 {
+    private static readonly DateOnly EarliestDate = new(2015, 1, 1);
+
     internal ProductCost(DateOnly effectiveFrom, UnitCost unitCost)
     {
         EffectiveFrom = effectiveFrom;
@@ -81,4 +83,8 @@ public sealed class ProductCost
 
     public DateOnly EffectiveFrom { get; private set; }
     public UnitCost UnitCost { get; internal set; }
+
+    // A mistyped year would silently never apply; a price agreed for next season is fine
+    public static bool IsPlausibleDate(DateOnly date, DateOnly today) =>
+        date >= EarliestDate && date <= today.AddYears(1);
 }

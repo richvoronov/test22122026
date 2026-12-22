@@ -1,15 +1,12 @@
 using Expim.Application.Sales;
 using Expim.Domain;
 using Expim.Domain.Sales;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace Expim.Infrastructure.Storage;
 
 internal sealed class OperationLedger(ExpimDbContext db) : IOperationLedger
 {
-    private const int SqliteConstraint = 19;
-
     // SQLite allows 32 766 parameters in one statement
     private const int MaxSqlParameters = 10_000;
 
@@ -33,15 +30,7 @@ internal sealed class OperationLedger(ExpimDbContext db) : IOperationLedger
     {
         db.Operations.AddRange(added);
         db.Imports.Add(import);
-        try
-        {
-            await db.SaveChangesAsync(cancellationToken);
-            return true;
-        }
-        catch (DbUpdateException exception) when (exception.InnerException is SqliteException { SqliteErrorCode: SqliteConstraint })
-        {
-            return false;
-        }
+        return await db.TrySaveChangesAsync(cancellationToken);
     }
 
     public async Task<IReadOnlyList<ImportRecord>> ReadRecentImportsAsync(int count, CancellationToken cancellationToken) =>

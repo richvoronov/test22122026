@@ -11,7 +11,7 @@ internal sealed class ProductCatalog(ExpimDbContext db) : IProductCatalog
         db.Products.Include(product => product.Costs)
             .SingleOrDefaultAsync(product => product.Id == productId, cancellationToken);
 
-    public Task SaveAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
+    public Task<bool> TrySaveAsync(CancellationToken cancellationToken) => db.TrySaveChangesAsync(cancellationToken);
 
     public async Task<IReadOnlyDictionary<ProductId, Product>> ReadAllAsync(CancellationToken cancellationToken) =>
         await db.Products.AsNoTracking().Include(product => product.Costs)
