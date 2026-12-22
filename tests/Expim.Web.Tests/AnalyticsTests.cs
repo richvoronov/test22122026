@@ -72,6 +72,16 @@ public sealed class AnalyticsTests
     }
 
     [Fact]
+    public async Task Days_count_back_from_the_last_day_with_data()
+    {
+        await using var app = await StartWithSalesAsync();
+
+        var report = await ReportAsync(app, "?days=2");
+
+        Assert.Equal((new DateOnly(2026, 12, 1), new DateOnly(2026, 12, 2)), (report.From, report.To));
+    }
+
+    [Fact]
     public async Task Comparison_needs_a_fully_covered_previous_period()
     {
         await using var app = await StartWithSalesAsync();
@@ -83,6 +93,8 @@ public sealed class AnalyticsTests
     [Theory]
     [InlineData("?from=2026-12-03&to=2026-12-01")]
     [InlineData("?from=2020-01-01&to=2026-12-01")]
+    [InlineData("?days=0")]
+    [InlineData("?days=2000000000")]
     [InlineData("?from=yesterday")]
     [InlineData("?marketplace=amazon")]
     public async Task Wrong_query_is_a_bad_request(string query)

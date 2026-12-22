@@ -1,0 +1,18 @@
+.loss,
+.warning {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.loss {
+  background: var(--negative-fill);
+  color: var(--negative);
+}
+
+.warning {
+  background: var(--warning-fill);
+  color: var(--warning);
+}

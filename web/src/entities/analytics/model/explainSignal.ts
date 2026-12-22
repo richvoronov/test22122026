@@ -1,0 +1,76 @@
+import { formatRubles, formatShare } from '#shared/lib/format.ts'
+
+import { MARKETPLACE_NAME } from './constants.ts'
+import { getPerUnit } from './getPerUnit.ts'
+import type { MarketplacePnl, Pnl, Product, ProductSignal } from './types.ts'
+
+const getLargestExpense = (pnl: Pnl): string => {
+  const expenses = [
+    { name: 'себестоимость', amount: pnl.costOfGoods },
+    { name: 'комиссия', amount: pnl.commission },
+    { name: 'логистика', amount: pnl.logistics },
+    { name: 'реклама', amount: pnl.advertising },
+    { name: 'хранение', amount: pnl.storage },
+  ].toSorted((left, right) => right.amount - left.amount)
+
+  return expenses
+    .slice(0, 2)
+    .map(({ name, amount }) =>
+      pnl.revenue > 0 ? `${name} — ${formatShare(amount / pnl.revenue)}` : name,
+    )
+    .join(', ')
+}
+
+const getMainDifferences = (losing: MarketplacePnl, best: MarketplacePnl): string => {
+  const getGap = (key: 'revenue' | 'commission' | 'logistics' | 'advertising' | 'storage') =>
+    (getPerUnit(losing.pnl[key], losing.pnl) ?? 0) - (getPerUnit(best.pnl[key], best.pnl) ?? 0)
+
+  return [
+    { text: 'выручка меньше', gap: -getGap('revenue') },
+    { text: 'комиссия больше', gap: getGap('commission') },
+    { text: 'логистика дороже', gap: getGap('logistics') },
+    { text: 'реклама дороже', gap: getGap('advertising') },
+    { text: 'хранение дороже', gap: getGap('storage') },
+  ]
+    .filter(({ gap }) => gap >= 100)
+    .toSorted((left, right) => right.gap - left.gap)
+    .slice(0, 3)
+    .map(({ text, gap }) => `${text} на ${formatRubles(gap)}`)
+    .join(', ')
+}
+
+const explainMarketplaceLoss = ({ marketplaces }: Product): string => {
+  const [best, ...others] = marketplaces.toSorted(
+    (left, right) => (right.pnl.profit ?? 0) - (left.pnl.profit ?? 0),
+  )
+  if (!best) return ''
+
+  return others
+    .filter(({ pnl }) => (pnl.profit ?? 0) < 0)
+    .map((losing) => {
+      const loss = `На ${MARKETPLACE_NAME[losing.marketplace]} товар теряет ${formatRubles(Math.abs(losing.pnl.profit ?? 0))}, хотя в целом прибылен.`
+      const differences = getMainDifferences(losing, best)
+      return differences
+        ? `${loss} По сравнению с ${MARKETPLACE_NAME[best.marketplace]} на каждой штуке ${differences}.`
+        : loss
+    })
+    .join(' ')
+}
+
+export const explainSignal = (signal: ProductSignal, product: Product): string => {
+  const { pnl } = product
+  switch (signal) {
+    case 'missingCost':
+      return 'Прибыль неизвестна. Внесите себестоимость с даты первых продаж.'
+    case 'loss':
+      return `Товар теряет ${formatRubles(Math.abs(pnl.profit ?? 0))}. Больше всего забирают: ${getLargestExpense(pnl)} выручки.`
+    case 'marketplaceLoss':
+      return explainMarketplaceLoss(product)
+    case 'lowMargin':
+      return `Маржа ${formatShare(pnl.margin)} — ниже 10 %. Больше всего забирают: ${getLargestExpense(pnl)} выручки.`
+    case 'highReturns':
+      return `Возвращают ${formatShare(pnl.returnRate)} проданного, порог — 15 %. Логистику возвратов оплачиваем мы.`
+    case 'highAdvertising':
+      return `Реклама забирает ${formatShare(pnl.advertisingShare)} выручки, порог — 20 %.`
+  }
+}
