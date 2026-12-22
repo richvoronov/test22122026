@@ -8,18 +8,21 @@ namespace Expim.Application.Analytics;
 
 public sealed class GetAnalyticsUseCase(ExpimDbContext db)
 {
-    private const int DefaultDays = 30;
+    public const int DefaultDays = 30;
 
     public async Task<Result<AnalyticsReport?>> ExecuteAsync(
-        DateOnly? from, DateOnly? to, Marketplace? marketplace, CancellationToken cancellationToken)
+        DateOnly? from, DateOnly? to, int days, Marketplace? marketplace, CancellationToken cancellationToken)
     {
+        if (days is < 1 or > Period.MaxDays)
+            return new Failure($"Период должен быть от 1 до {Period.MaxDays} дней");
+
         var dataFrom = await db.Operations.MinAsync(item => (DateOnly?)item.Date, cancellationToken);
         var dataTo = await db.Operations.MaxAsync(item => (DateOnly?)item.Date, cancellationToken);
         if (dataFrom is null || dataTo is null)
             return (AnalyticsReport?)null;
 
         var periodTo = to ?? dataTo.Value;
-        var periodFrom = from ?? DateOnly.FromDayNumber(Math.Max(0, periodTo.DayNumber - DefaultDays + 1));
+        var periodFrom = from ?? DateOnly.FromDayNumber(Math.Max(0, periodTo.DayNumber - days + 1));
         var created = Period.Create(periodFrom, periodTo);
         if (created.Failed)
             return created.Failure;

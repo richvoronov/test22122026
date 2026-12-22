@@ -1,0 +1,25 @@
+const rubles = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 })
+const compact = new Intl.NumberFormat('ru-RU', { notation: 'compact', maximumFractionDigits: 1 })
+const decimal = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 })
+const dayMonth = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+
+const NBSP = '\u00a0'
+export const NO_VALUE = '—'
+
+const withMinus = (text: string): string => text.replace('-', '−')
+const withoutNegativeZero = (value: number): number => (value === 0 ? 0 : value)
+
+export const formatRubles = (kopecks: number | null): string =>
+  kopecks === null
+    ? NO_VALUE
+    : withMinus(`${rubles.format(withoutNegativeZero(Math.round(kopecks / 100)))}${NBSP}₽`)
+
+export const formatCompactRubles = (kopecks: number): string =>
+  withMinus(compact.format(kopecks / 100))
+
+export const formatShare = (share: number | null): string =>
+  share === null
+    ? NO_VALUE
+    : withMinus(`${decimal.format(withoutNegativeZero(Math.round(share * 1000) / 10))}${NBSP}%`)
+
+export const formatDay = (isoDate: string): string => dayMonth.format(new Date(isoDate))
