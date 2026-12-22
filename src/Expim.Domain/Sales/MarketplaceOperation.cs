@@ -1,10 +1,4 @@
-namespace Expim.Domain.Operations;
-
-public enum Marketplace
-{
-    Ozon,
-    Wildberries,
-}
+namespace Expim.Domain.Sales;
 
 public enum OperationKind
 {

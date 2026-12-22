@@ -1,15 +1,15 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Expim.Application.Importing;
-using Expim.Application.Storage;
+using Expim.Application.Sales;
+using Expim.Domain;
 using Expim.Domain.Catalog;
-using Expim.Domain.Operations;
+using Expim.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
 
-namespace Expim.Application.Demo;
+namespace Expim.Infrastructure.Demo;
 
 // Demo sales go through the regular import, so the seed also proves the import works
-public sealed class DemoDataSeeder(ExpimDbContext db, ImportReportUseCase importReport)
+internal sealed class DemoDataSeeder(ExpimDbContext db, ImportReportUseCase importReport)
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {

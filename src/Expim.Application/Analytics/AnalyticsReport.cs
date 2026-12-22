@@ -1,5 +1,5 @@
+using Expim.Domain;
 using Expim.Domain.Analytics;
-using Expim.Domain.Operations;
 
 namespace Expim.Application.Analytics;
 

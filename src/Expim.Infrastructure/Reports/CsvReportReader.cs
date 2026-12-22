@@ -2,30 +2,22 @@ using System.Globalization;
 using System.Text;
 using CsvHelper;
 using CsvHelper.Configuration;
+using Expim.Application.Sales;
 using Expim.Domain;
-using Expim.Domain.Operations;
 
-namespace Expim.Application.Importing.Formats;
+namespace Expim.Infrastructure.Reports;
 
-public sealed record ReportRow(
-    int Line, string ExternalId, string ExternalSku, OperationKind Kind, DateOnly Date,
-    int Quantity, long Amount, long Commission, long Logistics);
-
-public sealed record RowError(int Line, string Message);
-
-public sealed record ParsedReport(IReadOnlyList<ReportRow> Rows, IReadOnlyList<RowError> Errors);
-
-public static class ReportReader
+internal sealed class CsvReportReader : IReportReader
 {
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
-    public static async Task<Result<ParsedReport>> ReadAsync(
-        Stream content, ReportFormat format, CancellationToken cancellationToken)
+    public async Task<Result<ParsedReport>> ReadAsync(
+        Marketplace marketplace, Stream content, CancellationToken cancellationToken)
     {
         try
         {
             using var text = new StreamReader(content, StrictUtf8);
-            return await ReadAsync(text, format, cancellationToken);
+            return await ReadAsync(text, ReportFormat.For(marketplace), cancellationToken);
         }
         catch (DecoderFallbackException)
         {

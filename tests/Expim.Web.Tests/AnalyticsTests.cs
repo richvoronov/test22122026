@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using Expim.Application.Analytics;
+using Expim.Domain;
 using Expim.Domain.Analytics;
-using Expim.Domain.Operations;
 
 namespace Expim.Web.Tests;
 

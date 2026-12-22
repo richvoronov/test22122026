@@ -1,5 +1,3 @@
-using Expim.Domain.Operations;
-
 namespace Expim.Domain.Catalog;
 
 public sealed class Product

@@ -1,7 +1,7 @@
 using System.Net.Http.Json;
 using Expim.Application.Analytics;
-using Expim.Application.Storage;
 using Expim.Domain.Analytics;
+using Expim.Domain.Sales;
 using Microsoft.AspNetCore.Hosting;
 
 namespace Expim.Web.Tests;

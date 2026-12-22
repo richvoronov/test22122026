@@ -1,7 +1,8 @@
 using System.Net;
 using System.Text;
-using Expim.Application.Importing;
-using Expim.Domain.Operations;
+using Expim.Application.Sales;
+using Expim.Domain;
+using Expim.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
 
 namespace Expim.Web.Tests;

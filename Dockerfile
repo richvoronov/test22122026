@@ -10,6 +10,7 @@ WORKDIR /repo
 COPY global.json nuget.config Directory.Build.props Directory.Packages.props .editorconfig ./
 COPY src/Expim.Domain/Expim.Domain.csproj src/Expim.Domain/
 COPY src/Expim.Application/Expim.Application.csproj src/Expim.Application/
+COPY src/Expim.Infrastructure/Expim.Infrastructure.csproj src/Expim.Infrastructure/
 COPY src/Expim.Web/Expim.Web.csproj src/Expim.Web/
 RUN dotnet restore src/Expim.Web
 COPY src/ src/

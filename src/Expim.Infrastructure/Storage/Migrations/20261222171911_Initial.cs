@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Expim.Application.Storage.Migrations;
+namespace Expim.Infrastructure.Storage.Migrations;
 
 /// <inheritdoc />
 public partial class _20261222171911_Initial : Migration

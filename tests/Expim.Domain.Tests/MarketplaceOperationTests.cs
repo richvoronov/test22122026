@@ -1,4 +1,4 @@
-using Expim.Domain.Operations;
+using Expim.Domain.Sales;
 
 namespace Expim.Domain.Tests;
 

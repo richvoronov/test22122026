@@ -1,9 +1,10 @@
+using Expim.Domain;
 using Expim.Domain.Catalog;
-using Expim.Domain.Operations;
+using Expim.Domain.Sales;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
-namespace Expim.Application.Storage;
+namespace Expim.Infrastructure.Storage;
 
 public sealed class ExpimDbContext(DbContextOptions<ExpimDbContext> options) : DbContext(options)
 {
@@ -40,16 +41,4 @@ public sealed class ExpimDbContext(DbContextOptions<ExpimDbContext> options) : D
     // SQLite drops DateTime.Kind, and JSON without "Z" reads as local time in the browser
     private sealed class UtcConverter() : ValueConverter<DateTime, DateTime>(
         value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
-}
-
-public sealed class ImportRecord
-{
-    public int Id { get; init; }
-    public required DateTime ImportedAtUtc { get; init; }
-    public required Marketplace Marketplace { get; init; }
-    public required string FileName { get; init; }
-    public required int Added { get; init; }
-    public required int Updated { get; init; }
-    public required int Unchanged { get; init; }
-    public required int Rejected { get; init; }
 }
