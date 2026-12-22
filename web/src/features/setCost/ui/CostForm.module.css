@@ -1,0 +1,29 @@
+.hint {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 12px 0 8px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.field input {
+  width: 150px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--negative);
+}

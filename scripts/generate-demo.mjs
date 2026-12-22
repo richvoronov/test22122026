@@ -84,7 +84,7 @@ const toWildberries = (rows) => {
   ]
 }
 
-const save = (name, lines) => writeFileSync(new URL(`../demo/${name}`, import.meta.url), `${lines.join('\n')}\n`)
+const save = (name, lines, directory = 'demo') => writeFileSync(new URL(`../${directory}/${name}`, import.meta.url), `${lines.join('\n')}\n`)
 const days = Array.from({ length: DAYS }, (_, index) => LAST_DAY - (DAYS - 1 - index) * DAY_MS)
 const nextDay = [LAST_DAY + DAY_MS]
 
@@ -94,13 +94,14 @@ save('wildberries.csv', toWildberries(buildRows('wb', 'WB', days)))
 
 // Файл для ручной проверки импорта: новый день, исправление старой строки и три ошибки
 const corrected = ozonRows.findLast((row) => row.kind === 'sale')
-save('sample-ozon-22-12.csv', [
+const SAMPLES = 'web/public/samples'
+save('ozon-22-12.csv', [
   ...toOzon([...buildRows('ozon', 'OZ-2212', nextDay), { ...corrected, delivery: corrected.delivery + 40 }]),
   'OZ-2212-900001;22.12.2026;ABC-999;Доставка покупателю;1;990,00;168,30;80,00',
   'OZ-2212-900002;2026-12-22;KTC-001;Доставка покупателю;1;1490,00;253,30;92,00',
   'OZ-2212-900003;22.12.2026;KTC-001;Доставка покупателю;0;1490,00;253,30;92,00',
-])
-save('sample-wildberries-22-12.csv', toWildberries(buildRows('wb', 'WB-2212', nextDay)))
+], SAMPLES)
+save('wildberries-22-12.csv', toWildberries(buildRows('wb', 'WB-2212', nextDay)), SAMPLES)
 
 const firstDay = isoDate(days[0])
 save('catalog.json', [JSON.stringify(products.map(({ sku, name, category, cost, nmId }) => ({

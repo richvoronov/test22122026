@@ -1,12 +1,16 @@
 import { expect, test } from 'vitest'
 
-import { formatRubles, formatShare, NO_VALUE } from '../format.ts'
+import { formatExactRubles, formatRubles, formatShare, NO_VALUE } from '../format.ts'
 
 const plain = (text: string) => text.replaceAll(/\s/g, ' ')
 
 test('kopecks are shown as whole rubles', () => {
   expect(plain(formatRubles(123_456_78))).toBe('123 457 ₽')
   expect(plain(formatRubles(-1_500_00))).toBe('−1 500 ₽')
+})
+
+test('an exact amount keeps kopecks', () => {
+  expect(plain(formatExactRubles(250_50))).toBe('250,50 ₽')
 })
 
 test('a tiny loss is not shown as minus zero', () => {

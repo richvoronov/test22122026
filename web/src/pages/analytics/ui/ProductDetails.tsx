@@ -2,9 +2,11 @@ import {
   explainSignal,
   getPerUnit,
   MARKETPLACE_NAME,
+  type AnalyticsReport,
   type Pnl,
   type Product,
 } from '#entities/analytics/index.ts'
+import { CostForm } from '#features/setCost/index.ts'
 import { formatRubles, formatShare } from '#shared/lib/format.ts'
 import { Dialog } from '#shared/ui/Dialog.tsx'
 
@@ -25,10 +27,11 @@ const ROWS: { name: string; getAmount: (pnl: Pnl) => number | null }[] = [
 
 type ProductDetailsProps = {
   product: Product
+  report: AnalyticsReport
   onClose: () => void
 }
 
-export const ProductDetails = ({ product, onClose }: ProductDetailsProps) => (
+export const ProductDetails = ({ product, report, onClose }: ProductDetailsProps) => (
   <Dialog title={product.name} subtitle={`${product.sku} · ${product.category}`} onClose={onClose}>
     {product.signals.length > 0 && (
       <ul className={styles.signals}>
@@ -93,5 +96,11 @@ export const ProductDetails = ({ product, onClose }: ProductDetailsProps) => (
         </tbody>
       </table>
     </section>
+
+    <CostForm
+      productId={product.id}
+      unitCost={product.unitCost}
+      defaultDate={product.pnl.isCostKnown ? report.to : report.dataFrom}
+    />
   </Dialog>
 )
